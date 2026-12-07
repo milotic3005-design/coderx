@@ -5,7 +5,7 @@ import { ProvenanceFooter } from "@/components/provenance";
 import { SocCalculator } from "@/components/tools/soc-calculator";
 import { benchmarkUnlocked } from "@/lib/benchmark-access";
 import { cachedSoc } from "@/lib/data/cached";
-import { withRule, type SocPayerView } from "@/lib/data/soc";
+import { inForceOn, withRule, type SocPayerView } from "@/lib/data/soc";
 /** Today in Washington: the tool counts days for patients in the Pacific time zone. */
 const todayPacific = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
 
@@ -29,7 +29,9 @@ function Changes({ payers, today }: { payers: SocPayerView[]; today: string }) {
     if (p.changedSinceReview) items.push({ key: `${p.key}-review`, payer: p.rule.name, tone: "warning", text: "Criteria wording changed since the rule here was written. Review the current wording below; the window may be out of date." });
     if (p.future) {
       const parts = [p.future.added.length ? `adds ${p.future.added.map(entry).join("; ")}` : "", p.future.removed.length ? `removes ${p.future.removed.map(entry).join("; ")}` : "", p.future.criteriaChanged ? "changes the criteria wording" : ""].filter(Boolean);
-      items.push({ key: `${p.key}-future`, payer: p.rule.name, tone: "warning", text: `Posted a new version effective ${fmt(p.future.effectiveDate)}${parts.length ? ` that ${parts.join(", ")}` : " with no change to the drug list"}.` });
+      const inForce = !!p.future.effectiveDate && p.future.effectiveDate <= today;
+      const lead = inForce ? `A new version took effect on ${fmt(p.future.effectiveDate)} (the check above uses it)` : `Posted a new version effective ${fmt(p.future.effectiveDate)}`;
+      items.push({ key: `${p.key}-future`, payer: p.rule.name, tone: "warning", text: `${lead}${parts.length ? ` that ${parts.join(", ")}` : " with no change to the drug list"}.` });
     }
     const upcoming = (p.list?.entries ?? []).filter((e) => e.addedDate && e.addedDate > today);
     if (upcoming.length) items.push({ key: `${p.key}-upcoming`, payer: p.rule.name, tone: "warning", text: `Coming under the policy: ${upcoming.map((e) => `${entry(e)} on ${fmt(e.addedDate)}`).join("; ")}.` });
@@ -151,7 +153,7 @@ export default async function SocCheckPage({ searchParams }: { searchParams: SP 
   const today = todayPacific();
   const cachedView = await cachedSoc();
   const { loaded } = cachedView;
-  const payers = cachedView.payers.map(withRule);
+  const payers = cachedView.payers.map((p) => inForceOn(withRule(p), today));
   return (
     <>
       {header}

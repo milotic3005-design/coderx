@@ -82,7 +82,15 @@ export function SocCalculator({ payers, today }: { payers: SocCalculatorPayer[];
           <>
             <label className="block text-sm font-semibold text-ink">
               Find the drug in {payer.rule.shortName}&apos;s list
-              <input className={field} value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={payer.entries.some((e) => e.code) ? "Code or name, e.g. J1745 or infliximab" : "Name, e.g. Entyvio"} autoComplete="off" />
+              <input
+                className={field}
+                value={filter}
+                onChange={(e) => {
+                  // A new search starts a new pick: the answer must never be for a drug the list no longer shows.
+                  setFilter(e.target.value);
+                  setChoice("");
+                }}
+                placeholder={payer.entries.some((e) => e.code) ? "Code or name, e.g. J1745 or infliximab" : "Name, e.g. Entyvio"} autoComplete="off" />
             </label>
             <label className="block text-sm font-semibold text-ink">
               Drug ({shown.length} of {entries.length}
@@ -141,6 +149,7 @@ export function SocCalculator({ payers, today }: { payers: SocCalculatorPayer[];
                 {payer.rule.shortName} changed its criteria wording since this rule was written. Check the new wording under Payer rules before relying on the window below.
               </p>
             ) : null}
+            {payer.entries ? <p className="mb-1 text-sm text-ink-muted">{entry ? entryText(entry) : "Drug not found on the list"}</p> : null}
             <p className="text-lg font-semibold text-ink">{result.headline}</p>
             {result.window.kind === "days" ? (
               <dl className="mt-3 grid gap-3 sm:grid-cols-3">

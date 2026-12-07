@@ -14,7 +14,17 @@ export interface SocPayerView {
   rule: SocPayerRule;
   policy: { title: string; policyNumber: string | null; effectiveDate: string | null; url: string; criteriaText: string | null; criteriaHash: string | null } | null;
   /** A version the payer posted ahead of its effective date, and how its list differs from the one in force. */
-  future: { effectiveDate: string | null; url: string; added: { code: string | null; label: string }[]; removed: { code: string | null; label: string }[]; criteriaChanged: boolean } | null;
+  future: {
+    effectiveDate: string | null;
+    url: string;
+    added: { code: string | null; label: string }[];
+    removed: { code: string | null; label: string }[];
+    criteriaChanged: boolean;
+    /** That version's own list and criteria, used once its effective date arrives (see inForceOn). */
+    entries: SocListEntryView[];
+    criteriaText: string | null;
+    criteriaHash: string | null;
+  } | null;
   /** Null when the payer publishes no list this tool can load. */
   list: { date: string | null; url: string; entries: SocListEntryView[] } | null;
   /** The payer's criteria wording differs from the wording the rule here was written from. */
@@ -34,6 +44,23 @@ export function withRule(p: SocPayerView): SocPayerView {
   const rule = SOC_RULES[p.key];
   return { ...p, rule, changedSinceReview: !!p.policy?.criteriaHash && p.policy.criteriaHash !== rule.writtenFrom.criteriaHash };
 }
+
+/**
+ * The version in force today. From a posted version's effective date until the next monthly refresh, its list and
+ * criteria replace the copy fetched before it took effect. The policy link stays the payer's current address
+ * (Premera's dated PDFs stop resolving once they take effect).
+ */
+export function inForceOn(p: SocPayerView, today: string): SocPayerView {
+  const f = p.future;
+  if (!f?.effectiveDate || f.effectiveDate > today) return p;
+  return withRule({
+    ...p,
+    policy: p.policy ? { ...p.policy, effectiveDate: f.effectiveDate, criteriaText: f.criteriaText, criteriaHash: f.criteriaHash } : null,
+    list: f.entries.length && p.list ? { ...p.list, date: f.effectiveDate, entries: f.entries } : p.list,
+  });
+}
+
+const byCodeOrLabel = (a: SocListEntryView, b: SocListEntryView) => (a.code ?? a.label).localeCompare(b.code ?? b.label);
 
 export async function socData(db?: Database): Promise<{ payers: SocPayerView[]; loaded: boolean }> {
   db ??= await getDb();
@@ -73,9 +100,17 @@ export async function socData(db?: Database): Promise<{ payers: SocPayerView[]; 
       rule,
       policy: policy ? { title: policy.title, policyNumber: policy.policyNumber, effectiveDate: policy.effectiveDate, url: policy.url, criteriaText: policy.criteriaText, criteriaHash: policy.criteriaHash } : null,
       future: futureDoc
-        ? { effectiveDate: futureDoc.effectiveDate, url: futureDoc.url, ...diffEntries(listEntries, futureEntries.map((e) => ({ code: e.code, label: e.label, addedDate: e.addedDate }))), criteriaChanged: futureDoc.criteriaHash !== policy?.criteriaHash }
+        ? {
+            effectiveDate: futureDoc.effectiveDate,
+            url: futureDoc.url,
+            ...diffEntries(listEntries, futureEntries.map((e) => ({ code: e.code, label: e.label, addedDate: e.addedDate }))),
+            criteriaChanged: futureDoc.criteriaHash !== policy?.criteriaHash,
+            entries: futureEntries.map(view).sort(byCodeOrLabel),
+            criteriaText: futureDoc.criteriaText,
+            criteriaHash: futureDoc.criteriaHash,
+          }
         : null,
-      list: listDoc && listEntries.length ? { date: listDoc.effectiveDate, url: listDoc.url, entries: listEntries.map(view).sort((a, b) => (a.code ?? a.label).localeCompare(b.code ?? b.label)) } : null,
+      list: listDoc && listEntries.length ? { date: listDoc.effectiveDate, url: listDoc.url, entries: listEntries.map(view).sort(byCodeOrLabel) } : null,
       changedSinceReview: false,
       provenance: release ? [toProvenance(release)] : [],
       history,

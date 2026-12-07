@@ -214,6 +214,9 @@ export function socCheck(input: SocCheckInput): SocCheckResult {
   const serviceDate = input.nextDose ?? today;
   const onList: SocCheckResult["onList"] = !input.list ? "unknown" : !entry ? "no" : entry.addedDate && entry.addedDate > serviceDate ? "from-later-date" : "yes";
   const steps: string[] = [];
+  // A drug the payer lists from a later date is not under the policy until then: the hospital is not limited before it.
+  const startsLater = onList === "from-later-date" ? entry!.addedDate! : null;
+  const beforeStart = startsLater ? addDays(startsLater, -1) : null;
 
   if (onList === "no") {
     return {
@@ -243,15 +246,17 @@ export function socCheck(input: SocCheckInput): SocCheckResult {
     headline =
       remaining > 0
         ? `As monotherapy, ${remaining} more hospital infusion${remaining === 1 ? "" : "s"} before UHC's site-of-care policy applies.`
-        : "As monotherapy, UHC's site-of-care policy now applies to further hospital infusions.";
+        : `As monotherapy, UHC's site-of-care policy ${startsLater ? "applies to hospital infusions from that date" : "now applies to further hospital infusions"}.`;
     steps.push("If the patient is on combination chemotherapy in the hospital, the policy applies once the drug continues as monotherapy.");
     steps.push("Once the policy applies, the hospital needs UHC's approval under its other criteria. A new start is one of the reasons it lists for a short time (its example is 4 weeks).");
   } else if (rule.window.kind === "days" && rule.window.days && input.newCourse) {
     const last = addDays(input.firstHospitalDose, rule.window.days - 1);
     const daysLeft = daysBetween(today, last);
     window = { kind: "days", last, daysLeft, approximate: !!rule.window.approximate };
-    actBy = addDays(last, -input.leadDays);
-    if (input.nextDose) nextDoseInWindow = input.nextDose <= last;
+    // Hospital infusion is unrestricted through the later of the period's last day and the day before the drug comes under the policy.
+    const end = beforeStart && beforeStart > last ? beforeStart : last;
+    actBy = addDays(end, -input.leadDays);
+    if (input.nextDose) nextDoseInWindow = input.nextDose <= end;
     if (rule.window.approval && daysLeft >= 0) steps.push(rule.window.approval);
     headline =
       daysLeft >= 0
@@ -260,14 +265,21 @@ export function socCheck(input: SocCheckInput): SocCheckResult {
   } else if (rule.window.kind === "days") {
     window = { kind: "none" };
     actBy = today;
-    headline = `For continuing therapy, ${rule.shortName}'s initial period does not apply: hospital infusion needs its criteria now.`;
+    headline = `For continuing therapy, ${rule.shortName}'s initial period does not apply: hospital infusion needs its criteria ${startsLater ? "from that date" : "now"}.`;
   } else {
     window = { kind: "none" };
     actBy = today;
     headline = rule.window.note ?? `${rule.shortName} states no initial hospital period: hospital infusion needs its criteria from the first dose.`;
   }
 
-  if (onList === "from-later-date") headline = `This drug comes under ${rule.shortName}'s site-of-care policy on ${fmt(entry!.addedDate!)}. ${headline}`;
+  if (startsLater) {
+    headline = `This drug comes under ${rule.shortName}'s site-of-care policy on ${fmt(startsLater)}. ${headline}`;
+    // Have the move or exception ready the lead days before the first day under the policy, not earlier.
+    if (actBy && beforeStart) {
+      const ready = addDays(beforeStart, -input.leadDays);
+      if (ready > actBy) actBy = ready;
+    }
+  }
   if (onList === "unknown") steps.push(`${rule.shortName}'s drug list is not loaded here (${rule.listNote}) Confirm the drug is on it.`);
   for (const c of rule.checks ?? []) steps.push(c);
   if (rule.firstDose && input.hospitalDosesGiven === 0) steps.push(`First dose: ${rule.firstDose}`);

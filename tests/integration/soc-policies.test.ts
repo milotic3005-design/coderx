@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST } from "@/app/api/admin/soc-policies/route";
 import { importSocUpload, socUploadSchema, type SocUpload } from "@/ingest/soc-policies";
-import { socData, withRule } from "@/lib/data/soc";
+import { inForceOn, socData, withRule } from "@/lib/data/soc";
 import type { DbHandle } from "@/lib/db/client";
 import * as t from "@/lib/db/schema";
 import { SOC_RULES } from "@/lib/soc/rules";
@@ -91,6 +91,12 @@ describe("site-of-care uploads", () => {
     expect(p.future).toMatchObject({ effectiveDate: "2027-01-01", added: [{ code: "J9999", label: "Newmab" }], removed: [], criteriaChanged: false });
     // The list in force is the policy's, not the future version's.
     expect(p.list?.entries.map((e) => e.code)).toEqual(["J3262"]);
+    // Before its effective date nothing changes; from that date its list and criteria are the ones in force.
+    expect(inForceOn(p, "2026-12-31")).toBe(p);
+    const inForce = inForceOn({ ...p, future: { ...p.future!, criteriaHash: "0000000000000000" } }, "2027-01-01");
+    expect(inForce.list).toMatchObject({ date: "2027-01-01", url: p.list!.url });
+    expect(inForce.list?.entries.map((e) => e.code)).toEqual(["J3262", "J9999"]);
+    expect(inForce).toMatchObject({ policy: { effectiveDate: "2027-01-01", url: p.policy!.url, criteriaHash: "0000000000000000" }, changedSinceReview: true });
   });
 });
 

@@ -79,5 +79,6 @@ const cachedRxNorm = !process.env.NEXT_RUNTIME || process.env.CODERX_DISABLE_DAT
 // The key names the result's shape: bump it whenever WaCoverageData changes, so older cached copies are never reused
 // (Next's data cache outlives deploys). v3: copays with exchangeMissing and insulin.
 /** Payer site-of-care policies (behind the password); the key names the shape, bump it when SocPayerView changes. */
-export const cachedSoc = cached(() => socData(), "soc:v1");
+// v2: the future version carries its own entries and criteria.
+export const cachedSoc = cached(() => socData(), "soc:v2");
 export const cachedWaCoverage = cached((query: string) => waCoverage(query, { lookup: cachedRxNorm }), "wa-coverage:v3");

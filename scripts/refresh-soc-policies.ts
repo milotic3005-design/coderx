@@ -135,7 +135,8 @@ async function main() {
   const base = (arg("--base-url") ?? "https://coderxnsl.vercel.app").replace(/\/$/, "");
   const only = arg("--only") ? (arg("--only")!.split(",") as SocPayerKey[]) : SOC_PAYER_KEYS;
   const dryRun = has("--dry-run");
-  const today = new Date().toISOString().slice(0, 10);
+  // Washington's date, as on the website: a run in the evening must not count tomorrow's versions as in force.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
   const token = dryRun ? "" : adminToken();
   let failed = 0;
   const review: string[] = [];

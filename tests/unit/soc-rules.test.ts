@@ -76,6 +76,12 @@ describe("lists and payers without an initial period", () => {
     const r = socCheck({ ...base, rule: SOC_RULES.aetna, entry: entry({ code: null, label: "Newdrug", addedDate: "2027-01-01" }), firstHospitalDose: "2026-11-10" });
     expect(r.onList).toBe("from-later-date");
     expect(r.headline).toMatch(/on Jan 1, 2027/);
+    // Its 45 days end Dec 24, but the hospital is not limited until Jan 1: act 14 days before Dec 31, not before Dec 24.
+    expect(r).toMatchObject({ window: { kind: "days", last: "2026-12-24" }, actBy: "2026-12-17" });
+    const continuing = socCheck({ ...base, rule: SOC_RULES.aetna, entry: entry({ code: null, label: "Newdrug", addedDate: "2027-01-01" }), newCourse: false, firstHospitalDose: "2026-11-10" });
+    expect(continuing.actBy).toBe("2026-12-17");
+    expect(continuing.headline).toMatch(/needs its criteria from that date\.$/);
+    expect(continuing.steps.join(" ")).toContain("By Dec 17, 2026:");
   });
   it("needs the criteria from the first dose for Cigna, in CodeRx's words, and asks to confirm the list", () => {
     const r = socCheck({ ...base, rule: SOC_RULES.cigna, entry: null, list: null, firstHospitalDose: "2026-11-10" });
