@@ -152,6 +152,11 @@ describe("CMS NDC–HCPCS crosswalk parser (real excerpt)", () => {
     expect(crosswalkTypeFromFileName("section 508 verison of April 2026 ASP NDC-HCPCS Crosswalk 033026.csv")).toBe("ASP");
     expect(crosswalkTypeFromFileName("Section 508 Version of October 2026 AWP NDC-HCPCS Crosswalk.csv")).toBe("AWP");
     expect(crosswalkTypeFromFileName("section 508 version of NDC-HCPCS Crosswalk Introduction Text 090326.csv")).toBeNull();
+    // January 2027 onward: CMS calls the ASP file "Medicare Part B NDC-HCPCS Crosswalk" (real names from the 12/07/2026 preliminary zip).
+    expect(crosswalkTypeFromFileName("section 508 version of January 2027 Medicare Part B NDC-HCPCS Crosswalk 120726.csv")).toBe("ASP");
+    expect(crosswalkTypeFromFileName("section 508 version of January 2027 OPPS NDC-HCPCS Crosswalk 120726.csv")).toBe("OPPS");
+    expect(crosswalkTypeFromFileName("Section 508 version of January 2027 PrEP NDC-HCPCS Crosswalk 110626.csv")).toBe("PREP");
+    expect(crosswalkTypeFromFileName("January 2027 Medicare Part B NDC-HCPCS Crosswalk 120726.xlsx")).toBeNull();
     expect(crosswalkTypeFromFileName("October 2026 ASP NDC-HCPCS Crosswalk 091126.xls")).toBeNull();
   });
   it("normalizes NDCs and keeps bill units as published", () => {
@@ -327,6 +332,20 @@ describe("publisher landing-page discovery", () => {
       publicationLabel: "Effective October 1, 2026; Posted September 1, 2026",
       publicationDate: "2026-09-01",
     });
+  });
+  it("finds the MUE tables under CMS's January 2027 file naming (quarter before year)", () => {
+    const html = `<a href="/files/zip/medicare-ncci-q1-2027-dme-supplier-services-mue-table.zip">DME Supplier Services MUE Table (ZIP)</a> &nbsp;- Effective January 1, 2027; Posted December 1, 2026
+      <a href="/files/zip/medicare-ncci-q1-2027-facility-outpatient-hospital-services-mue-table.zip">Facility Outpatient Hospital Services MUE Table_R1 (ZIP)</a> &nbsp;- Effective January 1, 2027; Posted December 5, 2026
+      <a href="/files/zip/medicare-ncci-q1-2027-practitioner-services-mue-table.zip">Practitioner Services MUE Table_R1 (ZIP)</a> &nbsp;- Effective January 1, 2027; Posted December 5, 2026
+      <a href="/files/zip/medicare-ncci-q1-2027-practitioner-mue-quarterly-additions-deletions-revisions.zip">Practitioner Services MUE Quarterly Additions, Deletions, and Revisions (ZIP)</a>`;
+    const found = parseMueLandingPage(html);
+    expect(found.map((f) => `${f.sourceKey}:${f.period}`).sort()).toEqual(["cms_mue_dme:2027-Q1", "cms_mue_outpatient:2027-Q1", "cms_mue_practitioner:2027-Q1"]);
+    expect(found.find((f) => f.sourceKey === "cms_mue_practitioner")).toMatchObject({
+      url: "https://www.cms.gov/files/zip/medicare-ncci-q1-2027-practitioner-services-mue-table.zip",
+      publicationLabel: "Effective January 1, 2027; Posted December 5, 2026",
+      publicationDate: "2026-12-05",
+    });
+    expect(mueEffectiveDate("MCR_MUE_PractitionerServices_Eff_01-01-2027_R1.csv")).toBe("2027-01-01");
   });
 });
 

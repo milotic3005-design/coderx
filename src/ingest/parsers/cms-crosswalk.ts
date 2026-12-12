@@ -26,7 +26,8 @@ export function crosswalkTypeFromFileName(name: string): CrosswalkType | null {
   if (/\bopps\b/.test(n)) return "OPPS";
   if (/\bawp\b/.test(n)) return "AWP";
   if (/\bnoc\b/.test(n)) return "NOC";
-  if (/\basp\b/.test(n)) return "ASP";
+  // CMS renamed the ASP file "Medicare Part B NDC-HCPCS Crosswalk" starting January 2027.
+  if (/\basp\b/.test(n) || /\bmedicare part b\b/.test(n)) return "ASP";
   return null;
 }
 

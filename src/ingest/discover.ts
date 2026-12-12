@@ -111,7 +111,8 @@ export function parsePurpleBookDownloads(html: string): ReleaseCandidate[] {
   return out.sort((a, b) => (a.period ?? "").localeCompare(b.period ?? ""));
 }
 
-const MUE_FILE_RE = /\/files\/zip\/medicare-ncci-(\d{4})-q([1-4])-(practitioner|facility-outpatient-hospital|dme-supplier)-services-mue-table\.zip/gi;
+// CMS names the files "medicare-ncci-2026-q4-…" through 2026 and "medicare-ncci-q1-2027-…" from January 2027.
+const MUE_FILE_RE = /\/files\/zip\/medicare-ncci-(?:(\d{4})-q([1-4])|q([1-4])-(\d{4}))-(practitioner|facility-outpatient-hospital|dme-supplier)-services-mue-table\.zip/gi;
 
 /**
  * Parse the CMS MUE page. The full-table links are matched on their file names
@@ -121,13 +122,15 @@ const MUE_FILE_RE = /\/files\/zip\/medicare-ncci-(\d{4})-q([1-4])-(practitioner|
 export function parseMueLandingPage(html: string): ReleaseCandidate[] {
   const out = new Map<string, ReleaseCandidate>();
   for (const m of html.matchAll(MUE_FILE_RE)) {
-    const sourceKey = (Object.keys(MUE_SOURCES) as MueSourceKey[]).find((k) => MUE_SOURCES[k].fileSlug === m[3].toLowerCase());
+    const year = m[1] ?? m[4];
+    const quarter = m[2] ?? m[3];
+    const sourceKey = (Object.keys(MUE_SOURCES) as MueSourceKey[]).find((k) => MUE_SOURCES[k].fileSlug === m[5].toLowerCase());
     if (!sourceKey) continue;
     const url = new URL(m[0], "https://www.cms.gov").toString();
     const posted = html.slice(m.index ?? 0, (m.index ?? 0) + 600).match(/Effective\s+([A-Z][a-z]+ \d{1,2}, \d{4});\s*Posted\s+([A-Z][a-z]+ \d{1,2}, \d{4})/);
     out.set(url, {
       sourceKey,
-      period: `${m[1]}-Q${m[2]}`,
+      period: `${year}-Q${quarter}`,
       url,
       publicationLabel: posted ? `Effective ${posted[1]}; Posted ${posted[2]}` : null,
       publicationDate: posted ? parseLongDate(posted[2]) : null,
@@ -257,7 +260,10 @@ export async function discoverReleases(): Promise<{ candidates: ReleaseCandidate
     opps,
     ...tasks.map(async ([url, parse]) => {
       try {
-        candidates.push(...parse(await fetchPage(url)));
+        const found = parse(await fetchPage(url));
+        // A page that yields no files usually means the publisher renamed its links; report it instead of silently keeping old data.
+        if (!found.length) errors.push(`${url}: no release links recognized on the page`);
+        candidates.push(...found);
       } catch (error) {
         errors.push(`${url}: ${error instanceof Error ? error.message : String(error)}`);
       }
