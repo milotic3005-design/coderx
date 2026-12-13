@@ -1,6 +1,6 @@
 /**
  * Facts for the Part B vs Part D tool, read from CMS tables. The rules live in
- * src/lib/part-b-d.ts. MultiCare benchmark data is deliberately not loaded here.
+ * src/lib/part-b-d.ts.
  */
 import { and, desc, eq, gt, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { NORIDIAN_JF_SAD_ARTICLE } from "@/ingest/parsers/cms-mcd";

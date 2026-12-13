@@ -27,8 +27,8 @@ describe("benchmark password gate", () => {
   });
 
   it("only returns to same-site paths", () => {
-    expect(safeNext("/tools/price-benchmark?code=J9312")).toBe("/tools/price-benchmark?code=J9312");
+    expect(safeNext("/tools/payer-changes?q=J0897")).toBe("/tools/payer-changes?q=J0897");
     expect(safeNext("/hcpcs/J9312#reimbursement")).toBe("/hcpcs/J9312#reimbursement");
-    for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", ""]) expect(safeNext(bad)).toBe("/tools/price-benchmark");
+    for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", ""]) expect(safeNext(bad)).toBe("/tools");
   });
 });

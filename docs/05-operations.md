@@ -99,24 +99,23 @@ If real users are ever stopped, remove the `isScriptedLookup` branch in `src/pro
 
 Generate tokens with `openssl rand -base64 48`. Store `DATABASE_URL`, `CODERX_ADMIN_TOKEN`, and `CRON_SECRET` as **sensitive** Vercel environment variables. The Purple Book job reads `CODERX_ADMIN_TOKEN` from `.env.production.local` on the operator's Mac (below). No secret is read by client code; only `NEXT_PUBLIC_SITE_URL` is public.
 
-`CODERX_BENCHMARK_PASSWORD` (sensitive; production and preview) protects the MultiCare price benchmark: `/tools/price-benchmark`, the code-page section, and the site-of-care commercial hint render only for a browser holding the `coderx_benchmark` cookie, which `POST /api/benchmark-access` sets (httpOnly, 30 days) after a constant-time password check, rate-limited to 5 attempts per minute per IP. The cookie is an HMAC derived from the password, so changing the variable (and redeploying) signs everyone out. With the variable unset the benchmark stays locked. `/api/hcpcs/{code}` never returns the benchmark rows. The production E2E run reads the password from `.env.production.local`.
+`CODERX_BENCHMARK_PASSWORD` (sensitive; production and preview) is the CodeRx password. It protects `/tools/soc-check` and `/tools/payer-changes`: they render only for a browser holding the `coderx_benchmark` cookie, which `POST /api/benchmark-access` sets (httpOnly, 30 days) after a constant-time password check, rate-limited to 5 attempts per minute per IP. The cookie is an HMAC derived from the password, so changing the variable (and redeploying) signs everyone out. With the variable unset those pages stay locked. The names say "benchmark" because the gate was built for the MultiCare price benchmark (retired below); they were kept so the password and existing sign-ins carry over. The production E2E run reads the password from `.env.production.local`.
 
-## MultiCare price benchmark (operator's Mac, monthly)
+## MultiCare price benchmark (retired 2026-12-13)
 
-MultiCare's price transparency files are 1–1.4 GB each, too large for a Vercel function, and by the operator's decision only anonymized aggregates are published. `scripts/refresh-price-benchmark.ts` (`npm run refresh:price-benchmark`) runs on the operator's Mac:
+The MultiCare price benchmark (`/tools/price-benchmark`, the negotiated-rates box on code pages, the commercial hint in the site-of-care tool) and its monthly Mac job were removed. The rows it uploaded stay in the database, unused: the `hospital_drug_rates` table is still defined in `src/lib/db/schema.ts` so no migration drops it, and `RETIRED_SOURCE_KEYS` in `src/ingest/sources.ts` keeps the `hpt_multicare` releases off `/sources` and the home page.
 
-1. For each hospital in `src/ingest/hospitals.ts`, HEADs the file; when Last-Modified matches the local cache it reuses the cache, otherwise it streams the file (about 75 s per GB) and keeps only HCPCS drug rows.
-2. Uploads the anonymized groups (plan types and amounts, no payer or plan names) to `POST /api/admin/hospital-rates`, unless `/api/sources` already lists that hospital with the same SHA-256.
-3. Writes the private report to `~/Documents/CodeRx Price Benchmark/`: `index.html` (search a code; rates by payer and plan per CMS billing unit and as a percent of the CMS payment limit) and `multicare-drug-rates.csv` (every contract with NDCs and chargemaster descriptions). The `cache/` folder holds each hospital's parsed contracts. None of it is uploaded; keep it private.
+If the job was installed on a Mac, switch it off there (the script that installed it is gone, so use launchctl directly):
 
 ```bash
-scripts/price-benchmark-launchd.sh install     # monthly: the 3rd at 06:00 local time
-scripts/price-benchmark-launchd.sh status
-scripts/price-benchmark-launchd.sh run         # run now (add --dry-run, --force to re-upload, --refetch to re-download, or --only yakima-memorial,valley)
-scripts/price-benchmark-launchd.sh uninstall
+launchctl bootout "gui/$(id -u)/com.coderx.price-benchmark-refresh"
 ```
 
-Same token handling, Node selection, network wait, and failure notification as the Purple Book job below. Log: `~/Library/Logs/coderx-price-benchmark-refresh.log`. When MultiCare reposts a file under a new path, update its URL in `src/ingest/hospitals.ts` (the upload endpoint accepts only the listed hospitals and the file host).
+```bash
+rm -f ~/Library/LaunchAgents/com.coderx.price-benchmark-refresh.plist
+```
+
+Its private report and cache stay in `~/Documents/CodeRx Price Benchmark/` and its log in `~/Library/Logs/coderx-price-benchmark-refresh.log` until deleted by hand.
 
 ## Washington drug coverage (operator's Mac, weekly)
 
@@ -133,13 +132,13 @@ scripts/wa-coverage-launchd.sh uninstall
 npm run refresh:wa-coverage -- --dry-run   # by hand: build and check the uploads, send nothing
 ```
 
-Same token handling, Node selection, network wait, and failure notification as the price benchmark job. Log: `~/Library/Logs/coderx-wa-coverage-refresh.log`. HCA's PDL takes effect each Saturday, so the job runs Saturday morning; a run missed while the Mac sleeps happens at the next wake.
+Same token handling, Node selection, network wait, and failure notification as the Purple Book job below. Log: `~/Library/Logs/coderx-wa-coverage-refresh.log`. HCA's PDL takes effect each Saturday, so the job runs Saturday morning; a run missed while the Mac sleeps happens at the next wake.
 
 Medicare Part D on the page comes from `cms_partd_wa`, which the daily cron already imports. The UMP (PEBB/SEBB) list is a PDF without drug codes, so the page links to it rather than reading it. Drug names are looked up in NLM's RxNav at request time (cached a week); scripts that walk `?q=` URLs are refused like `?code=` lookups.
 
 ## Payer site-of-care policies (operator's Mac, monthly)
 
-`/tools/soc-check` (behind the same password as the MultiCare benchmark) reads each payer's public site-of-care policy and drug list: UnitedHealthcare (policy 2026D0121X and its Applicable Medications code list), Premera (11.01.523, plus any version linked ahead of its effective date from Premera's monthly "policy updates" pages), Regence (dru408 and its Appendix 1), Aetna (policy page and its drug-therapy XML), Cigna (1605; its drug list is under a path Cigna's robots.txt disallows, so it is not fetched) and Anthem (CG-MED-83; no public Washington list). `scripts/refresh-soc-policies.ts` (`npm run refresh:soc-policies`) downloads only those files, one request a second, checks each list against a minimum size, and uploads to `POST /api/admin/soc-policies`. Each upload replaces the payer's current release and records what changed (drugs added or removed, criteria wording, future versions). Safety stops: redirects are not followed (a moved file is reported, to check against robots.txt before updating the URL); a list or future version below its minimum size is not uploaded; an upload that would remove more than 10% of the list in force is held (the run prints `REVIEW NEEDED … upload held`; if the removals are real, rerun with `--only <payer> --force`); and a rule whose quoted words no longer appear in the policy prints `REVIEW NEEDED`.
+`/tools/soc-check` (behind the CodeRx password, `CODERX_BENCHMARK_PASSWORD`) reads each payer's public site-of-care policy and drug list: UnitedHealthcare (policy 2026D0121X and its Applicable Medications code list), Premera (11.01.523, plus any version linked ahead of its effective date from Premera's monthly "policy updates" pages), Regence (dru408 and its Appendix 1), Aetna (policy page and its drug-therapy XML), Cigna (1605; its drug list is under a path Cigna's robots.txt disallows, so it is not fetched) and Anthem (CG-MED-83; no public Washington list). `scripts/refresh-soc-policies.ts` (`npm run refresh:soc-policies`) downloads only those files, one request a second, checks each list against a minimum size, and uploads to `POST /api/admin/soc-policies`. Each upload replaces the payer's current release and records what changed (drugs added or removed, criteria wording, future versions). Safety stops: redirects are not followed (a moved file is reported, to check against robots.txt before updating the URL); a list or future version below its minimum size is not uploaded; an upload that would remove more than 10% of the list in force is held (the run prints `REVIEW NEEDED … upload held`; if the removals are real, rerun with `--only <payer> --force`); and a rule whose quoted words no longer appear in the policy prints `REVIEW NEEDED`.
 
 Drug codes and dates update on their own. The windows and quotes in `src/lib/soc/rules.ts` are written by hand from a specific version of each policy (`writtenFrom.criteriaHash`). When a payer's criteria wording changes, the refresh prints `REVIEW NEEDED`, the job notifies, and the page marks that payer "changed since this rule was written" and shows the new wording, until the rule is reviewed and its fingerprint updated.
 
@@ -154,7 +153,7 @@ Log: `~/Library/Logs/coderx-soc-policies-refresh.log`.
 
 ## Payer policy and formulary changes (twice monthly, by pull request)
 
-`/tools/payer-changes` (behind the same password as the MultiCare benchmark) shows two files in the repository, read when the site is built:
+`/tools/payer-changes` (behind the same password as the site-of-care check) shows two files in the repository, read when the site is built:
 
 - `data/payer-changes.json`: the change rows, source conflicts and source log of the newest **WA Infusion Coverage Alert** email. The alert's director summary and revenue notes are left out.
 - `data/preferred-biosimilars.json`: preferred trastuzumab, bevacizumab and denosumab products by payer, copied by hand from the "Preferred biosimilar map by payer" doc. Edit it when a payer's list changes; the alert import does not touch it.

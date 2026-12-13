@@ -1,7 +1,7 @@
 import { inArray } from "drizzle-orm";
 import type { Database } from "@/lib/db/client";
 import * as t from "@/lib/db/schema";
-import { SOURCES, type SourceKey } from "@/ingest/sources";
+import { RETIRED_SOURCE_KEYS, SOURCES, type SourceKey } from "@/ingest/sources";
 
 import type { DataStatus } from "./status";
 
@@ -48,9 +48,9 @@ export function toProvenance(r: ReleaseRow, status?: DataStatus): Provenance {
   };
 }
 
-/** All successful releases keyed by id, plus the newest current release per source. */
+/** All successful releases keyed by id, plus the newest current release per source (retired sources skipped). */
 export async function loadReleases(db: Database) {
-  const all = await db.select().from(t.sourceReleases).where(inArray(t.sourceReleases.status, ["succeeded", "superseded"]));
+  const all = (await db.select().from(t.sourceReleases).where(inArray(t.sourceReleases.status, ["succeeded", "superseded"]))).filter((r) => !RETIRED_SOURCE_KEYS.has(r.sourceKey));
   const rows = all.filter((r) => r.status === "succeeded");
   const byId = new Map<number, ReleaseRow>(all.map((r) => [r.id, r]));
   const latest = new Map<string, ReleaseRow>();

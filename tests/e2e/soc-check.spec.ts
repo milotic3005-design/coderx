@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-/** The site-of-care denial check shares the MultiCare benchmark's password. */
+/** The CodeRx password (the site-of-care check and the payer policy and formulary changes page share it). */
 const PASSWORD = process.env.CODERX_BENCHMARK_PASSWORD ?? "local-e2e-benchmark";
 
 async function unlock(page: Page) {
@@ -15,7 +15,13 @@ async function unlock(page: Page) {
 test.describe("Site-of-care denial check", () => {
   test("is locked without the password and shows no payer rules", async ({ page }) => {
     await page.goto("/tools/soc-check", { waitUntil: "networkidle" });
-    await expect(page.getByRole("form", { name: "Unlock the site-of-care denial check" })).toBeVisible();
+    const form = page.getByRole("form", { name: "Unlock the site-of-care denial check" });
+    await expect(form).toBeVisible();
+    await expect(page.getByText("Grace period")).toHaveCount(0);
+    await form.getByLabel("Password").fill("not-the-password");
+    await form.getByRole("button", { name: "Unlock" }).click();
+    await expect(page.getByRole("form", { name: "Unlock the site-of-care denial check" }).getByRole("alert")).toHaveText("That password is not correct.");
+    expect(new URL(page.url()).searchParams.get("access")).toBe("denied");
     await expect(page.getByText("Grace period")).toHaveCount(0);
   });
 
@@ -28,6 +34,9 @@ test.describe("Site-of-care denial check", () => {
     await expect(page.locator("#rules-uhc")).toContainText("e.g., 4 weeks");
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+    // Lock again.
+    await page.getByRole("button", { name: "Lock" }).click();
+    await expect(page.getByRole("form", { name: "Unlock the site-of-care denial check" })).toBeVisible();
   });
 
   test("counts Regence's first 30 days for a drug on its list", async ({ page, baseURL }) => {

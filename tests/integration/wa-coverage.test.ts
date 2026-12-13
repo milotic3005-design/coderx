@@ -168,7 +168,7 @@ describe("coverage read model", () => {
 describe("general import endpoint", () => {
   it("refuses sources that only arrive through their own upload endpoints", async () => {
     const { importBodySchema } = await import("@/lib/api/validation");
-    for (const source of ["cms_nadac", "wa_hca_pdl", "wa_exchange_formularies", "hpt_multicare"]) expect(importBodySchema.safeParse({ source }).success).toBe(false);
+    for (const source of ["cms_nadac", "wa_hca_pdl", "wa_exchange_formularies"]) expect(importBodySchema.safeParse({ source }).success).toBe(false);
     expect(importBodySchema.safeParse({ source: "cms_partd_wa" }).success).toBe(true);
   });
 });

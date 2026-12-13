@@ -13,7 +13,7 @@ import type { MedicaidInfo } from "@/lib/medicaid";
 import { type MueEntry, type MueServiceType } from "@/lib/mue";
 import { formatNdc11 } from "@/lib/ndc";
 import { isClottingFactorFlag, PER_DIEM_CODES, perDiemDescriptor, perDiemFor } from "@/lib/per-diem";
-import { MUE_SOURCES, STATE_FEE_SOURCES, type MueSourceKey, type StateFeeSourceKey } from "@/ingest/sources";
+import { MUE_SOURCES, RETIRED_SOURCE_KEYS, STATE_FEE_SOURCES, type MueSourceKey, type StateFeeSourceKey } from "@/ingest/sources";
 import { loadReleases, toProvenance, type Provenance, type ReleaseRow } from "./provenance";
 
 const today = () => todayUs();
@@ -270,42 +270,6 @@ export async function stateDrugFeesFor(db: Database, codes: string[], latest: Ma
   return { release: rel, rows };
 }
 
-/** Current hospital price transparency releases (one per hospital) and their anonymized rows for these codes. */
-export async function hospitalRatesFor(db: Database, codes: string[]) {
-  const releases = await db
-    .select()
-    .from(t.sourceReleases)
-    .where(and(eq(t.sourceReleases.sourceKey, "hpt_multicare"), eq(t.sourceReleases.isCurrent, true), eq(t.sourceReleases.status, "succeeded")))
-    .orderBy(asc(t.sourceReleases.periodLabel));
-  if (!releases.length || !codes.length) return { hospitals: [], rows: [] };
-  const rows = await db
-    .select()
-    .from(t.hospitalDrugRates)
-    .where(and(inArray(t.hospitalDrugRates.sourceReleaseId, releases.map((r) => r.id)), inArray(t.hospitalDrugRates.hcpcsCode, codes)));
-  const n = (v: string | null) => (v == null ? null : Number(v));
-  return {
-    hospitals: releases.map((r) => {
-      const details = (r.report as { details?: { hospital?: string; lastUpdatedOn?: string | null } } | null)?.details;
-      return { key: r.periodLabel ?? "", name: details?.hospital ?? r.dataset, lastUpdatedOn: details?.lastUpdatedOn ?? r.publicationDate, release: toProvenance(r) };
-    }),
-    rows: rows.map((r) => ({
-      hospitalKey: r.hospitalKey,
-      code: r.hcpcsCode,
-      planType: r.planType,
-      setting: r.setting,
-      billingClass: r.billingClass,
-      methodology: r.methodology,
-      drugQuantity: n(r.drugQuantity),
-      drugUnit: r.drugUnit,
-      amounts: r.amounts,
-      percentContracts: r.percentContracts,
-      algorithmContracts: r.algorithmContracts,
-      grossMin: n(r.grossMin),
-      grossMax: n(r.grossMax),
-    })),
-  };
-}
-
 /** The home state whose Medicare A/B MAC articles are listed first. */
 export const HOME_STATE = "WA";
 
@@ -398,7 +362,7 @@ export async function getHcpcsDetail(code: string, dbArg?: Database) {
   const [row] = await db.select().from(t.hcpcsCodes).where(eq(t.hcpcsCodes.code, code));
   if (!row) return null;
   const { byId, latest } = await loadReleases(db);
-  const [history, payments, notPayable, crossRefs, linkedDrugs, opps, appleHealth, hospitalRates] = await Promise.all([
+  const [history, payments, notPayable, crossRefs, linkedDrugs, opps, appleHealth] = await Promise.all([
     db.select().from(t.hcpcsCodeHistory).where(eq(t.hcpcsCodeHistory.code, code)).orderBy(desc(t.hcpcsCodeHistory.period)),
     paymentHistory(db, [code], byId),
     db
@@ -430,7 +394,6 @@ export async function getHcpcsDetail(code: string, dbArg?: Database) {
       .orderBy(desc(t.codeRelationships.isCurrent), asc(t.drugs.displayName)),
     oppsFor(db, [code], latest),
     stateDrugFeesFor(db, [code], latest),
-    hospitalRatesFor(db, [code]),
   ]);
   const latestCrosswalk = latest.get("cms_ndc_hcpcs")?.periodLabel ?? null;
   const [crosswalk, mue] = await Promise.all([crosswalkEntries(db, { codes: [code] }, latestCrosswalk), mueFor(db, [code], latest)]);
@@ -499,7 +462,6 @@ export async function getHcpcsDetail(code: string, dbArg?: Database) {
     purpleBookRelease: latest.get("fda_purple_book") ? toProvenance(latest.get("fda_purple_book")!) : null,
     opps: opps.get(code) ?? null,
     appleHealthDrugFees: appleHealth.rows,
-    hospitalRates,
     releases: {
       hcpcs: hcpcsRelease ? toProvenance(hcpcsRelease) : null,
       payment: codePayments[0] ? toProvenance(byId.get(codePayments[0].releaseId)!) : null,
@@ -813,7 +775,7 @@ export async function getSourcesOverview(dbArg?: Database) {
   const db = dbArg ?? (await getDb());
   const releases = await db.select().from(t.sourceReleases).orderBy(asc(t.sourceReleases.sourceKey), desc(t.sourceReleases.periodLabel), desc(t.sourceReleases.id));
   return {
-    releases: releases.map((r) => ({
+    releases: releases.filter((r) => !RETIRED_SOURCE_KEYS.has(r.sourceKey)).map((r) => ({
       ...toProvenance(r),
       fileName: r.fileName,
       byteSize: r.byteSize,

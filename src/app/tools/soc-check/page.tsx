@@ -145,7 +145,7 @@ export default async function SocCheckPage({ searchParams }: { searchParams: SP 
           denied={sp.access === "denied"}
           label="Unlock the site-of-care denial check"
           title="The site-of-care denial check is password protected"
-          description="Enter the CodeRx password (the same one as the MultiCare price benchmark)."
+          description="Enter the CodeRx password (the same one as the payer policy and formulary changes page)."
         />
       </>
     );

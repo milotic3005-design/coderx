@@ -23,8 +23,7 @@ afterAll(async () => {
 
 describe("ingestion pipeline (real CMS/FDA excerpts)", () => {
   it("records every release with checksum, dates, and status", async () => {
-    // Fixture releases plus one hospital price transparency upload (seeded separately).
-    const releases = (await h.db.select().from(t.sourceReleases)).filter((r) => r.sourceKey !== "hpt_multicare");
+    const releases = await h.db.select().from(t.sourceReleases);
     expect(releases).toHaveLength(FIXTURE_RELEASES.length);
     for (const r of releases) {
       expect(r.status).toBe("succeeded");
