@@ -18,7 +18,6 @@
     "ingest": "tsx scripts/ingest.ts",
     "ingest:discover": "tsx scripts/ingest.ts --discover",
     "refresh:purple-book": "tsx scripts/refresh-purple-book.ts",
-    "refresh:price-benchmark": "tsx scripts/refresh-price-benchmark.ts",
     "refresh:wa-coverage": "tsx scripts/refresh-wa-coverage.ts",
     "refresh:soc-policies": "tsx scripts/refresh-soc-policies.ts",
     "import:payer-changes": "tsx scripts/import-payer-changes.ts",

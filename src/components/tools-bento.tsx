@@ -132,7 +132,7 @@ const LAYOUT: Record<string, string> = {
   "/tools/biosimilars": "",
   "/tools/changes": "",
   "/tools/site-of-care": "",
-  "/tools/price-benchmark": "",
+  "/tools/wa-coverage": "xl:col-span-2",
   "/tools/intake": "xl:col-span-2",
 };
 

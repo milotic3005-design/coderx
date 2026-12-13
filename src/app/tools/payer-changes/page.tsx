@@ -55,7 +55,7 @@ export default async function PayerChangesPage({ searchParams }: { searchParams:
           denied={sp.access === "denied"}
           label="Unlock payer policy and formulary changes"
           title="Payer policy and formulary changes are password protected"
-          description="Enter the CodeRx password (the same one as the MultiCare price benchmark)."
+          description="Enter the CodeRx password (the same one as the site-of-care denial check)."
         />
       </>
     );

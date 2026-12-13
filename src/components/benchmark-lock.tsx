@@ -1,16 +1,16 @@
 import { LockKeyhole, Unlock } from "lucide-react";
 
 /**
- * Password form for CodeRx's protected tools (the MultiCare price benchmark and the site-of-care check share one
- * password); posts to /api/benchmark-access and returns to `next`. The wording defaults to the benchmark's.
+ * Password form for CodeRx's protected tools (the site-of-care check and the payer policy and formulary changes
+ * page share one password); posts to /api/benchmark-access and returns to `next`. Each page passes its own wording.
  */
 export function BenchmarkUnlockForm({
   next,
   denied = false,
   compact = false,
-  label = "Unlock the MultiCare price benchmark",
-  title = "MultiCare negotiated rates are password protected",
-  description = "Enter the benchmark password to see rates from MultiCare’s hospital price transparency files.",
+  label = "Unlock this tool",
+  title = "This tool is password protected",
+  description = "Enter the CodeRx password.",
 }: {
   next: string;
   denied?: boolean;

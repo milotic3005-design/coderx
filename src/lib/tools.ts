@@ -1,4 +1,4 @@
-import { Calculator, CalendarClock, ChartColumn, ClipboardCheck, ClipboardList, FileClock, GitCompareArrows, History, Hospital, ListChecks, Scale, ScanLine, Waypoints } from "lucide-react";
+import { Calculator, CalendarClock, ClipboardCheck, ClipboardList, FileClock, GitCompareArrows, History, Hospital, ListChecks, Scale, ScanLine, Waypoints } from "lucide-react";
 
 /** The Tools section, in the order shown on /tools and in the footer. */
 export const TOOLS = [
@@ -64,13 +64,6 @@ export const TOOLS = [
     title: "Washington drug coverage",
     who: "Pharmacists, intake, and prior-authorization staff",
     body: "Any drug's formulary status on Washington Apple Health, Medicare Part D plans in Washington, and exchange plans (Ambetter, Regence/BridgeSpan): tier, PA, step therapy, quantity limits, and each plan's cost-sharing rule, matched by RxNorm codes, plus the NADAC reference price.",
-  },
-  {
-    href: "/tools/price-benchmark",
-    icon: ChartColumn,
-    title: "MultiCare price benchmark",
-    who: "Contracting and finance",
-    body: "What MultiCare's Washington hospitals have negotiated for a drug, per CMS billing unit and as a percent of the Medicare payment limit, by plan type — from their federally required price transparency files. No payer names.",
   },
   {
     href: "/tools/biosimilars",

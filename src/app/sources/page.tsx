@@ -10,7 +10,7 @@ import { SCOPE_STATEMENT } from "@/ingest/scope";
 
 export const metadata: Metadata = {
   title: "Data sources and releases",
-  description: "Every CMS, FDA, state, hospital, and insurer file CodeRx has imported, with publication dates, effective periods, checksums, and record counts.",
+  description: "Every CMS, FDA, state, and insurer file CodeRx has imported, with publication dates, effective periods, checksums, and record counts.",
   alternates: { canonical: "/sources" },
 };
 
@@ -20,7 +20,7 @@ export default async function SourcesPage() {
     <>
       <PageHeader
         title="Data sources"
-        subtitle="Every value in CodeRx comes from a published file listed below: government files, hospitals' price transparency files, and insurers' formulary files, each marked by its badge. Each import is recorded with its URL, SHA-256 checksum, effective dates, and an import report."
+        subtitle="Every value in CodeRx comes from a published file listed below: government files and insurers' formulary files, each marked by its badge. Each import is recorded with its URL, SHA-256 checksum, effective dates, and an import report."
       />
       <div className="mb-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {(Object.keys(SOURCES) as SourceKey[]).map((key) => {

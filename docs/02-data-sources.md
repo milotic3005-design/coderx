@@ -24,7 +24,7 @@ files that were current on that date.
 | 9 | `wa_hca_home_infusion` | Washington State HCA | Apple Health (Medicaid) Home Infusion Therapy/Parenteral Nutrition Program fee schedule | As published | **Ingested** (effective-date releases; HCPCS Level II rows only) |
 | 10 | `cms_opps_addendum_a`, `cms_opps_addendum_b` | CMS | Hospital OPPS Addendum A (payment by APC) and Addendum B (payment by HCPCS code), quarterly updates | Quarterly | **Ingested** (two newest quarters; Addendum B HCPCS Level II rows only; AMA license accepted by the operator on 2026-10-26) |
 | 11 | `wa_hca_professional_drugs` | Washington State HCA | Apple Health (Medicaid) Professional Administered Drug Fee Schedule | As published | **Ingested** (effective-date releases; HCPCS Level II rows only) |
-| 12 | `hpt_multicare` | MultiCare Health System | Hospital standard charges (price transparency, 45 CFR 180.50), MultiCare's Washington hospitals | Monthly (operator's Mac) | **Ingested as anonymized drug rates** (no payer or plan names) |
+| 12 | `hpt_multicare` | MultiCare Health System | Hospital standard charges (price transparency, 45 CFR 180.50), MultiCare's Washington hospitals | — | **Retired 2026-12-13** (no longer imported or shown) |
 | 13 | `cms_mcd_articles` | CMS | Medicare Coverage Database — Current Article Data (Billing and Coding articles) | Weekly | **Ingested** (active articles that list a HCPCS Level II drug code; ICD-10-CM and HCPCS codes only; license accepted by the operator on 2026-11-02) |
 | 14 | `cms_mcd_lcds` | CMS | Medicare Coverage Database — Current LCD Data (DME MAC drug policies) | Weekly | **Ingested** (HCPCS Level II drug codes of 5 policies only; license accepted by the operator on 2026-11-05) |
 | 15 | `cms_partd_wa` | CMS | Quarterly Prescription Drug Plan Formulary, Pharmacy Network, and Pricing Information | Quarterly | **Ingested** (Washington plans only; plan names, deductibles, and 30-day retail tier cost sharing for the copay comparison; pharmacy network files never downloaded) |
@@ -201,17 +201,9 @@ files that were current on that date.
 | Known limitations | For professional claims; hospital-administered drugs are paid under HCA's outpatient (EAPG/OPPS) rules. `AAC` = paid at actual acquisition cost (NDC or invoice). 2026-10-01: 1,168 HCPCS rows, 106 CPT rows dropped, 12 duplicate rows reported. |
 | Ingestion | Pinned in the manifest by effective date. HCA re-posts in place, so the daily refresh also re-imports when the file's Last-Modified is newer than the last import (identical files are skipped by checksum). |
 
-## 12. MultiCare hospital price transparency files (anonymized drug rates)
+## 12. MultiCare hospital price transparency files (retired)
 
-| Field | Detail |
-| --- | --- |
-| Publishing organization | MultiCare Health System, one file per hospital license, as required by 45 CFR 180.50 |
-| Source URL | Listed on https://www.multicare.org/patient-resources/billing/transparency/; files on `sthpiprd.blob.core.windows.net` (pinned in `src/ingest/hospitals.ts`, checked 2026-10-30: Tacoma General & Allenmore, Auburn, Capital, Covington, Deaconess, Good Samaritan, Mary Bridge, Valley, Yakima Memorial, Navos) |
-| Format | CSV, CMS template v3.0.0 "tall" layout; about 1–1.4 GB per hospital |
-| Licensing / restrictions | Federally required public files. MultiCare's website terms restrict republishing its site content, so by the operator's decision (2026-10-30) CodeRx publishes only anonymized aggregates: no payer or plan names, no chargemaster descriptions, no CPT rows. The full payer-level detail stays in a private report on the operator's Mac. |
-| Fields used | HCPCS drug code (J, Q, C9, A9), setting, billing class, methodology, negotiated dollar (one per payer-plan contract; the median when a contract lists several chargemaster lines), counts of percent- and algorithm-only contracts, drug quantity and measure, gross and cash charge ranges. Plan type (commercial, Medicare Advantage, Apple Health managed care) is derived from the plan name in the file and uploaded instead of the name. |
-| Known limitations | Rates are shown per CMS billing unit only when the file's drug measure converts (ME, GR, ML, F2, EA; "UN" is not converted). Case rates and other encounter-level methodologies are counted but left out of per-unit figures, as are amounts above the hospital's own gross charge for the same quantity (or 25× the CMS limit when no gross charge is listed) — e.g. Apple Health managed care J9312 lines of about $3,000–4,950, shown separately as likely per-claim-line payments. Rows with no drug quantity whose description is CMS's short descriptor are treated as priced per CMS billing unit. Hospital-published data; CodeRx does not verify it. Yakima Memorial (2026-08-27 file): 4.9 million rows, 373,609 drug rows, 83,035 contracts, 1,805 codes, 32 payer-plans. |
-| Ingestion | `scripts/refresh-price-benchmark.ts` on the operator's Mac streams each file, uploads anonymized groups to `POST /api/admin/hospital-rates`, and keeps one current release per hospital (period label = hospital key; same SHA-256 skipped). See docs/05-operations.md. |
+Retired 2026-12-13 with the MultiCare price benchmark: CodeRx no longer imports or shows these files. Rows uploaded before then stay in the `hospital_drug_rates` table, unused, and the `hpt_multicare` releases are kept off the source listings (see docs/05-operations.md).
 
 ## 13. CMS Medicare Coverage Database — Billing and Coding articles
 

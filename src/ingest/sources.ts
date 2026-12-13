@@ -21,7 +21,6 @@ export type SourceKey =
   | "cms_opps_addendum_b"
   | "wa_hca_home_infusion"
   | "wa_hca_professional_drugs"
-  | "hpt_multicare"
   | "cms_mcd_articles"
   | "cms_mcd_lcds"
   | "cms_partd_wa"
@@ -46,7 +45,6 @@ export const SOURCE_KEYS: SourceKey[] = [
   "cms_opps_addendum_b",
   "wa_hca_home_infusion",
   "wa_hca_professional_drugs",
-  "hpt_multicare",
   "cms_mcd_articles",
   "cms_mcd_lcds",
   "cms_partd_wa",
@@ -58,10 +56,16 @@ export const SOURCE_KEYS: SourceKey[] = [
 ];
 
 /**
- * Sources built on the operator's computer and posted to their own endpoints (/api/admin/hospital-rates,
- * /api/admin/wa-coverage). The general import and refresh endpoints refuse them.
+ * Sources built on the operator's computer and posted to their own endpoints (/api/admin/wa-coverage,
+ * /api/admin/soc-policies). The general import and refresh endpoints refuse them.
  */
-export const UPLOADED_SOURCES: ReadonlySet<SourceKey> = new Set(["hpt_multicare", "wa_hca_pdl", "wa_exchange_formularies", "cms_nadac", "payer_soc_policies"]);
+export const UPLOADED_SOURCES: ReadonlySet<SourceKey> = new Set(["wa_hca_pdl", "wa_exchange_formularies", "cms_nadac", "payer_soc_policies"]);
+
+/**
+ * Sources CodeRx no longer uses whose releases may still be stored (hpt_multicare: the retired MultiCare price
+ * benchmark). Release listings skip them so the Data sources page and the home page show only live sources.
+ */
+export const RETIRED_SOURCE_KEYS: ReadonlySet<string> = new Set(["hpt_multicare"]);
 
 /** The three MUE tables CMS publishes each quarter, keyed by the service type stored with each value. */
 export const MUE_SOURCES = {
@@ -102,13 +106,13 @@ export type StateFeeSourceKey = keyof typeof STATE_FEE_SOURCES;
 
 export interface SourceDefinition {
   key: SourceKey;
-  organization: "CMS" | "FDA" | "Washington State HCA" | "MultiCare Health System" | "Washington exchange insurers" | "Health insurers";
+  organization: "CMS" | "FDA" | "Washington State HCA" | "Washington exchange insurers" | "Health insurers";
   dataset: string;
   shortName: string;
   landingPageUrl: string;
   cadence: "quarterly" | "daily" | "weekly" | "monthly" | "as published";
   /** Badge used for data from this source. */
-  badge: "official-cms" | "official-fda" | "official-state" | "hospital-published" | "insurer-published";
+  badge: "official-cms" | "official-fda" | "official-state" | "insurer-published";
   licenseNote: string;
 }
 
@@ -280,17 +284,6 @@ export const SOURCES: Record<SourceKey, SourceDefinition> = {
     cadence: "daily",
     badge: "official-fda",
     licenseNote: "Public data. CodeRx keeps only the link between product NDC and RxCUI, which it uses to connect FDA products to CMS's Part D files.",
-  },
-  hpt_multicare: {
-    key: "hpt_multicare",
-    organization: "MultiCare Health System",
-    dataset: "Hospital standard charges (price transparency, 45 CFR 180.50) — MultiCare hospitals in Washington",
-    shortName: "MultiCare hospital price transparency files",
-    landingPageUrl: "https://www.multicare.org/patient-resources/billing/transparency/",
-    cadence: "monthly",
-    badge: "hospital-published",
-    licenseNote:
-      "Federally required public files. Processed on the operator's computer; CodeRx stores only anonymized drug rates (HCPCS drug codes; no payer or plan names, no CPT rows, no chargemaster descriptions) with each file's URL, date, and SHA-256.",
   },
   wa_hca_home_infusion: {
     key: "wa_hca_home_infusion",

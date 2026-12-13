@@ -275,10 +275,11 @@ export const oppsRates = pgTable(
 );
 
 /**
- * Anonymized negotiated drug rates from a hospital price transparency file: one row per
- * drug code, setting, billing class, methodology, and drug quantity, with one amount per
- * payer-plan contract. Payer and plan names are never stored. One current release per
- * hospital (period label = hospital key).
+ * Retired: anonymized negotiated drug rates from MultiCare's hospital price transparency files,
+ * used by the MultiCare price benchmark, which was removed. Nothing reads or writes this table
+ * any more; the definition stays so a schema migration does not drop the rows already stored.
+ * One row per drug code, setting, billing class, methodology, and drug quantity, with one
+ * amount per payer-plan contract (payer and plan names were never stored).
  */
 export const hospitalDrugRates = pgTable(
   "hospital_drug_rates",

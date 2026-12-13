@@ -1,9 +1,11 @@
 /**
- * Password gate for the MultiCare price benchmark. The password lives in the
- * CODERX_BENCHMARK_PASSWORD environment variable; a correct entry sets an httpOnly cookie
- * holding an HMAC derived from it, so changing the password signs everyone out. Pages render
- * benchmark data only when the cookie is valid; with no password configured the benchmark
- * stays locked.
+ * Password gate for CodeRx's protected tools (the site-of-care check and the payer policy and
+ * formulary changes page). The names say "benchmark" because the gate was built for the retired
+ * MultiCare price benchmark; the environment variable and cookie keep those names so the
+ * password and existing sign-ins carry over. The password lives in the CODERX_BENCHMARK_PASSWORD
+ * environment variable; a correct entry sets an httpOnly cookie holding an HMAC derived from it,
+ * so changing the password signs everyone out. Protected pages render only when the cookie is
+ * valid; with no password configured they stay locked.
  */
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
@@ -33,7 +35,7 @@ export async function benchmarkUnlocked(): Promise<boolean> {
   return benchmarkCookieValid((await cookies()).get(BENCHMARK_COOKIE)?.value);
 }
 
-/** A same-site path to return to after unlocking ("/tools/price-benchmark?code=J9312"); anything else falls back. */
-export function safeNext(next: string | null | undefined, fallback = "/tools/price-benchmark"): string {
+/** A same-site path to return to after unlocking ("/tools/payer-changes?q=J0897"); anything else falls back. */
+export function safeNext(next: string | null | undefined, fallback = "/tools"): string {
   return next && /^\/(?!\/)[^\s\\]*$/.test(next) ? next : fallback;
 }
