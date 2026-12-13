@@ -7,7 +7,7 @@ import { SITE } from "@/lib/site";
  * database awake around the clock (it ran out of its monthly compute quota on 2026-11-08). The explicit prefixes
  * cover crawlers that do not support the `*` wildcard.
  */
-const QUERY_PAGES = ["/calculator?", "/tools/site-of-care?", "/tools/part-b-vs-d?", "/tools/intake?", "/tools/price-benchmark?", "/tools/biosimilars?", "/tools/changes?"];
+const QUERY_PAGES = ["/calculator?", "/tools/site-of-care?", "/tools/part-b-vs-d?", "/tools/intake?", "/tools/price-benchmark?", "/tools/biosimilars?", "/tools/changes?", "/tools/payer-changes?"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

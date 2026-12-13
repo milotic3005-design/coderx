@@ -21,6 +21,7 @@
     "refresh:price-benchmark": "tsx scripts/refresh-price-benchmark.ts",
     "refresh:wa-coverage": "tsx scripts/refresh-wa-coverage.ts",
     "refresh:soc-policies": "tsx scripts/refresh-soc-policies.ts",
+    "import:payer-changes": "tsx scripts/import-payer-changes.ts",
     "fixtures": "tsx scripts/make-fixtures.ts",
     "e2e:db": "tsx scripts/seed-e2e.ts",
     "clinical": "tsx scripts/clinical-review.ts",

@@ -1,4 +1,4 @@
-import { Calculator, CalendarClock, ChartColumn, ClipboardCheck, ClipboardList, GitCompareArrows, History, Hospital, ListChecks, Scale, ScanLine, Waypoints } from "lucide-react";
+import { Calculator, CalendarClock, ChartColumn, ClipboardCheck, ClipboardList, FileClock, GitCompareArrows, History, Hospital, ListChecks, Scale, ScanLine, Waypoints } from "lucide-react";
 
 /** The Tools section, in the order shown on /tools and in the footer. */
 export const TOOLS = [
@@ -50,6 +50,13 @@ export const TOOLS = [
     title: "Site-of-care denial check",
     who: "Infusion pharmacists, intake, and prior-authorization staff (password)",
     body: "Which payers (UnitedHealthcare, Premera, Regence, Aetna, Cigna, Anthem) require infusions outside the hospital, how long a new start may stay in the HOPD, and the date to move a patient to home infusion or request an exception, with each payer's criteria in its own words. Refreshed monthly; changes are flagged.",
+  },
+  {
+    href: "/tools/payer-changes",
+    icon: FileClock,
+    title: "Payer policy & formulary changes",
+    who: "Prior-authorization staff, intake, pharmacists and directors (password)",
+    body: "Upcoming Washington payer changes for infused drugs — new prior authorization, preferred-product switches, site-of-care rules, formulary removals — with the date, whether current patients are affected, and what to do. Search by drug, brand or HCPCS code. Plus preferred trastuzumab, bevacizumab and denosumab by payer. Updated twice a month.",
   },
   {
     href: "/tools/wa-coverage",

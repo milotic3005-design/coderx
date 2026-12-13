@@ -1,0 +1,419 @@
+{
+  "asOf": "2026-12-11",
+  "rows": [
+    {
+      "payer": "Premera, Premera HMO",
+      "scope": "LifeWise assumed to follow Premera",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "Ogivri, Trazimera",
+          "note": "Kanjinti and all others step through both. From Jan 1, 2027 (5.01.514).",
+          "status": "confirmed"
+        },
+        "bevacizumab": {
+          "preferred": "Mvasi, Vegzelma, Zirabev",
+          "note": "Alymsys, Avastin, Avzivi, Jobevne must try all of them. From Jan 1, 2027 (5.01.517).",
+          "status": "confirmed"
+        },
+        "denosumab60": {
+          "preferred": "Bildyos, Enoby",
+          "note": "From Dec 1, 2026; no 2027 change listed (5.01.658).",
+          "status": "confirmed"
+        },
+        "denosumab120": {
+          "preferred": "Bilprevda, Xtrenbo",
+          "note": "From Dec 1, 2026; no 2027 change listed (5.01.658).",
+          "status": "confirmed"
+        }
+      }
+    },
+    {
+      "payer": "Regence commercial",
+      "scope": "Asuris, UMP and BridgeSpan assumed to follow Regence; not confirmed",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "Ogivri, Ontruzant, Trazimera",
+          "note": "What the alerts say from Jan 1, 2027, with Kanjinti dropped. Posted dru620 (Jun 1, 2026) still prefers Kanjinti, Ontruzant, Trazimera, with Ogivri non-preferred.",
+          "status": "not confirmed"
+        },
+        "bevacizumab": {
+          "preferred": "Mvasi, Zirabev, Vegzelma",
+          "note": "What the alerts say from Jan 1, 2027. Posted dru620 prefers Mvasi and Zirabev only.",
+          "status": "not confirmed"
+        },
+        "denosumab60": {
+          "preferred": "Bildyos, Enoby, Stoboclo",
+          "note": "From Jan 1, 2027, per BridgeSpan's October 2026 newsletter. Posted dru223 (Sep 1, 2026) still prefers Bildyos, Jubbonti.",
+          "status": "partly"
+        },
+        "denosumab120": {
+          "preferred": "Bilprevda, Osenvelt, Xtrenbo",
+          "note": "From Jan 1, 2027, per BridgeSpan's October 2026 newsletter. Posted dru393 (Jun 1, 2026) still prefers Bilprevda, Wyost.",
+          "status": "partly"
+        }
+      }
+    },
+    {
+      "payer": "Regence Medicare Advantage",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "Ogivri, Ontruzant, Trazimera",
+          "note": "The readiness checklist says Kanjinti becomes non-preferred (dru-m001). Policy not found online.",
+          "status": "not confirmed"
+        },
+        "bevacizumab": {
+          "preferred": "",
+          "note": "An alert row groups Vegzelma with Medicare Advantage; unclear.",
+          "status": "not confirmed"
+        },
+        "denosumab60": {
+          "preferred": "",
+          "note": "No source found.",
+          "status": "no source"
+        },
+        "denosumab120": {
+          "preferred": "",
+          "note": "No source found.",
+          "status": "no source"
+        }
+      }
+    },
+    {
+      "payer": "UnitedHealthcare commercial",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "Kanjinti, Ogivri",
+          "note": "From Jan 1, 2027, no change from 2026 (oncology policy 2027D0030AS).",
+          "status": "confirmed"
+        },
+        "bevacizumab": {
+          "preferred": "Mvasi, Vegzelma",
+          "note": "Zirabev, Avastin, Alymsys, Jobevne non-preferred. From Jan 1, 2027.",
+          "status": "confirmed"
+        },
+        "denosumab60": {
+          "preferred": "Bildyos, Enoby, Prolia, Stoboclo",
+          "note": "On Medical Necessity plans, from Oct 1, 2026 (denosumab policy). Boncresa, Bosaya, Osvyrti get a new PA Jan 1, per the alerts.",
+          "status": "confirmed"
+        },
+        "denosumab120": {
+          "preferred": "Xgeva, Osenvelt, Xtrenbo, Bilprevda",
+          "note": "Wyost, Bomyntra, Aukelso, Xbryk non-preferred. From Jan 1, 2027 (2027D0030AS).",
+          "status": "confirmed"
+        }
+      }
+    },
+    {
+      "payer": "UnitedHealthcare Medicare Advantage",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "Kanjinti, Ogivri, Trazimera",
+          "note": "Hercessi, Herzuma, Ontruzant non-preferred. From Jan 1, 2027 (IAP.001.32).",
+          "status": "confirmed"
+        },
+        "bevacizumab": {
+          "preferred": "Mvasi, Vegzelma, Zirabev",
+          "note": "Alymsys, Avastin non-preferred. From Jan 1, 2027.",
+          "status": "confirmed"
+        },
+        "denosumab60": {
+          "preferred": "Bildyos, Osvyrti, Prolia, Stoboclo",
+          "note": "Enoby non-preferred. From Jan 1, 2027.",
+          "status": "confirmed"
+        },
+        "denosumab120": {
+          "preferred": "Bildyos, Bilprevda, Jubereq, Osenvelt, Osvyrti, Prolia, Stoboclo, Xgeva",
+          "note": "As the policy's oncology row lists them. Wyost, Xtrenbo non-preferred. From Jan 1, 2027.",
+          "status": "confirmed"
+        }
+      }
+    },
+    {
+      "payer": "Aetna Medicare Advantage",
+      "scope": "MA-only plans",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "Kanjinti, Ogivri",
+          "note": "January 2027; the list gives no day (2027 MA list).",
+          "status": "confirmed"
+        },
+        "bevacizumab": {
+          "preferred": "Mvasi",
+          "note": "Mvasi only. January 2027.",
+          "status": "confirmed"
+        },
+        "denosumab60": {
+          "preferred": "Bildyos, Jubbonti",
+          "note": "Zoledronic acid first. Prolia's tier is unclear on this list.",
+          "status": "partly"
+        },
+        "denosumab120": {
+          "preferred": "Bilprevda, Wyost, Xgeva",
+          "note": "Pamidronate or zoledronic acid first. January 2027.",
+          "status": "confirmed"
+        }
+      }
+    },
+    {
+      "payer": "Aetna Medicare Advantage",
+      "scope": "MAPD plans",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "Kanjinti, Ogivri",
+          "note": "January 2027 (2027 MAPD list).",
+          "status": "confirmed"
+        },
+        "bevacizumab": {
+          "preferred": "Mvasi",
+          "note": "Mvasi only. January 2027.",
+          "status": "confirmed"
+        },
+        "denosumab60": {
+          "preferred": "Bildyos, Jubbonti, Prolia",
+          "note": "Zoledronic acid first. January 2027.",
+          "status": "confirmed"
+        },
+        "denosumab120": {
+          "preferred": "Bilprevda, Wyost, Xgeva",
+          "note": "Pamidronate or zoledronic acid first. January 2027.",
+          "status": "confirmed"
+        }
+      }
+    },
+    {
+      "payer": "Humana Medicare Advantage",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "Ogivri, Trazimera",
+          "note": "Kanjinti non-preferred. From Jan 1, 2027 (2027 Part B step list).",
+          "status": "confirmed"
+        },
+        "bevacizumab": {
+          "preferred": "Mvasi, Zirabev",
+          "note": "Vegzelma non-preferred. From Jan 1, 2027.",
+          "status": "confirmed"
+        },
+        "denosumab60": {
+          "preferred": "Enoby, Prolia",
+          "note": "Bildyos, Jubbonti non-preferred. From Jan 1, 2027.",
+          "status": "confirmed"
+        },
+        "denosumab120": {
+          "preferred": "Xgeva, Xtrenbo, zoledronic acid",
+          "note": "Bilprevda, Wyost non-preferred. From Jan 1, 2027.",
+          "status": "confirmed"
+        }
+      }
+    },
+    {
+      "payer": "CHPW Apple Health",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "",
+          "note": "No change listed.",
+          "status": "no change"
+        },
+        "bevacizumab": {
+          "preferred": "",
+          "note": "No change listed.",
+          "status": "no change"
+        },
+        "denosumab60": {
+          "preferred": "Prolia syringe",
+          "note": "Moves to preferred from Jan 1, 2027 (CHPW formulary changes page). Other products not listed.",
+          "status": "confirmed"
+        },
+        "denosumab120": {
+          "preferred": "",
+          "note": "No change listed.",
+          "status": "no change"
+        }
+      }
+    },
+    {
+      "payer": "Ambetter (Exchange formulary)",
+      "cells": {
+        "trastuzumab": {
+          "preferred": "",
+          "note": "Kanjinti, Ogivri, Trazimera all removed from the formulary Jan 1, 2027; no alternative named.",
+          "status": "confirmed"
+        },
+        "bevacizumab": {
+          "preferred": "",
+          "note": "Mvasi, Zirabev removed Jan 1, 2027; no alternative named.",
+          "status": "confirmed"
+        },
+        "denosumab60": {
+          "preferred": "",
+          "note": "Not on the change list.",
+          "status": "no change"
+        },
+        "denosumab120": {
+          "preferred": "",
+          "note": "Not on the change list.",
+          "status": "no change"
+        }
+      }
+    }
+  ],
+  "currentUsers": "UnitedHealthcare Medicare Advantage and Humana Medicare Advantage exempt anyone with use or a paid claim in the past year. Aetna Medicare Advantage lists state no exemption. Premera and UnitedHealthcare commercial show no grandfathering. Regence's posted dru620 allows continuation when its criteria are met; dru223 and dru393 require intolerance to the preferred products to continue, though BridgeSpan's October newsletter says an approved PA for a non-preferred osteoporosis denosumab carries over to the preferred products.",
+  "cautions": [
+    "Premera 5.01.514 lists Trazimera as first-line, while its own history says Trazimera moved to second-line in 2024.",
+    "UnitedHealthcare Medicare Advantage prints \"Ovyrti\" in one table and \"Osvyrti\" in another."
+  ],
+  "notMapped": [
+    {
+      "payers": "Asuris, BridgeSpan, UMP",
+      "note": "Assumed to follow Regence; no page confirms it. The UMP drug list found is undated."
+    },
+    {
+      "payers": "LifeWise, Premera Medicare Advantage",
+      "note": "LifeWise is assumed to follow Premera; Premera Medicare Advantage has no Part B list found."
+    },
+    {
+      "payers": "Kaiser WA",
+      "note": "Only a March 1, 2027 site-of-care note that mentions exception doses for these drugs."
+    },
+    {
+      "payers": "Cigna, Aetna commercial, Molina, Coordinated Care Apple Health, HCA fee-for-service, Wellpoint",
+      "note": "No product preference for these drugs in the sources."
+    },
+    {
+      "payers": "UnitedHealthcare Community Plan",
+      "note": "Denosumab policy revised Jan 1, 2027; Washington use not stated."
+    }
+  ],
+  "sources": [
+    {
+      "payer": "Premera",
+      "document": "Medical policy 5.01.514, trastuzumab (Jan 1, 2027 version)",
+      "effective": "Jan 1, 2027",
+      "link": {
+        "label": "Premera · 5.01.514",
+        "url": "https://www.premera.com/medicalpolicies/5.01.514_2027-01-01.pdf"
+      }
+    },
+    {
+      "payer": "Premera",
+      "document": "Medical policy 5.01.517, bevacizumab (Jan 1, 2027 version)",
+      "effective": "Jan 1, 2027",
+      "link": {
+        "label": "Premera · 5.01.517",
+        "url": "https://www.premera.com/medicalpolicies/5.01.517_2027-01-01.pdf"
+      }
+    },
+    {
+      "payer": "Premera",
+      "document": "Medical policy 5.01.658, denosumab",
+      "effective": "Dec 1, 2026",
+      "link": {
+        "label": "Premera · 5.01.658",
+        "url": "https://www.premera.com/medicalpolicies/5.01.658.pdf"
+      }
+    },
+    {
+      "payer": "Regence",
+      "document": "dru620.17, products with biosimilars",
+      "effective": "Jun 1, 2026",
+      "link": {
+        "label": "Regence · dru620",
+        "url": "https://regence.myprime.com/content/dam/prime/memberportal/forms/AuthorForms/Cambia/Program_Summaries/dru620reg.pdf"
+      }
+    },
+    {
+      "payer": "Regence",
+      "document": "dru223.29, denosumab for osteoporosis",
+      "effective": "Sep 1, 2026",
+      "link": {
+        "label": "Regence · dru223",
+        "url": "https://regence.myprime.com/content/dam/prime/memberportal/forms/AuthorForms/Cambia/Program_Summaries/dru223reg.pdf"
+      }
+    },
+    {
+      "payer": "Regence",
+      "document": "dru393.13, denosumab for malignancy",
+      "effective": "Jun 1, 2026",
+      "link": {
+        "label": "Regence · dru393",
+        "url": "https://regence.myprime.com/content/dam/prime/memberportal/forms/AuthorForms/Cambia/Program_Summaries/dru393reg.pdf"
+      }
+    },
+    {
+      "payer": "BridgeSpan (Regence family)",
+      "document": "Provider News, October 2026, page 5 (names dru223 and dru393 changes)",
+      "effective": "Jan 1, 2027",
+      "link": {
+        "label": "BridgeSpan · Provider News Oct 2026",
+        "url": "https://beonbrand.getbynder.com/asset/70aee355-fb9d-4bbc-abf4-2804ef99fa6e/Provider-News-October-2026.pdf"
+      }
+    },
+    {
+      "payer": "UnitedHealthcare commercial",
+      "document": "Oncology Medication Clinical Coverage, 2027D0030AS",
+      "effective": "Jan 1, 2027",
+      "link": {
+        "label": "UnitedHealthcare · Oncology policy",
+        "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/index/commercial/oncology-medication-clinical-coverage-policy-01012027.pdf"
+      }
+    },
+    {
+      "payer": "UnitedHealthcare commercial",
+      "document": "Denosumab (Prolia and Xgeva) policy, 2026D0068U",
+      "effective": "Oct 1, 2026",
+      "link": {
+        "label": "UnitedHealthcare · Denosumab policy",
+        "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/denosumab-prolia-xgeva.pdf"
+      }
+    },
+    {
+      "payer": "UnitedHealthcare Medicare Advantage",
+      "document": "Medicare Part B Step Therapy Programs, IAP.001.32",
+      "effective": "Jan 1, 2027",
+      "link": {
+        "label": "UnitedHealthcare · Jan 1, 2027 step list",
+        "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/resources/network-bulletin/medicare-b-step-therapy-program-nn-appendix.pdf"
+      }
+    },
+    {
+      "payer": "Aetna Medicare Advantage",
+      "document": "2027 Part B preferred drug list, MA-only plans",
+      "effective": "January 2027",
+      "link": {
+        "label": "Aetna · 2027 MA list",
+        "url": "https://www.aetna.com/content/dam/aetna/pdfs/aetnacom/health-care-professionals/aetna-medicare-advantage-(ma)-2027-part-B-preferred-drug-list.pdf"
+      }
+    },
+    {
+      "payer": "Aetna Medicare Advantage",
+      "document": "2027 Part B preferred drug list, MAPD plans",
+      "effective": "January 2027"
+    },
+    {
+      "payer": "Humana Medicare Advantage",
+      "document": "2027 Part B step therapy preferred drug list",
+      "effective": "Jan 1, 2027",
+      "link": {
+        "label": "Humana · 2027 Part B step list",
+        "url": "https://assets.humana.com/is/content/humana/2027%20Part%20B%20step%20therapy%20preferred%20drug%20listpdf"
+      }
+    },
+    {
+      "payer": "CHPW",
+      "document": "Formulary changes page, Apple Health",
+      "effective": "Jan 1, 2027",
+      "link": {
+        "label": "CHPW · Formulary changes",
+        "url": "https://www.chpw.org/bulletin-board/formulary-changes"
+      }
+    },
+    {
+      "payer": "Ambetter of Washington",
+      "document": "2027 formulary change list",
+      "effective": "Jan 1, 2027",
+      "link": {
+        "label": "Ambetter · 2027 change list",
+        "url": "https://www.ambetterhealth.com/content/dam/centene/Coordinated%20Care/ambetter/PDFs/WA-Formulary-Change-2027.pdf"
+      }
+    }
+  ]
+}

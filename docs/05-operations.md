@@ -152,6 +152,29 @@ scripts/soc-policies-launchd.sh uninstall
 
 Log: `~/Library/Logs/coderx-soc-policies-refresh.log`.
 
+## Payer policy and formulary changes (twice monthly, by pull request)
+
+`/tools/payer-changes` (behind the same password as the MultiCare benchmark) shows two files in the repository, read when the site is built:
+
+- `data/payer-changes.json`: the change rows, source conflicts and source log of the newest **WA Infusion Coverage Alert** email. The alert's director summary and revenue notes are left out.
+- `data/preferred-biosimilars.json`: preferred trastuzumab, bevacizumab and denosumab products by payer, copied by hand from the "Preferred biosimilar map by payer" doc. Edit it when a payer's list changes; the alert import does not touch it.
+
+The page is password protected, but anyone who can read the repository can read these two files.
+
+**How it updates.** The alert runs on the 8th and 22nd at 04:17 Pacific and emails its report. At 10:47 Pacific on the same days, a scheduled Claude session finds the newest alert in Gmail, saves the email's plain text, runs the converter and the unit tests, and opens a pull request with the new data file. Nothing reaches the site until someone merges that pull request; Vercel builds a preview of it first. If a refresh is missed, the page shows "This list may be out of date" once the newest alert is more than 18 days old.
+
+**The converter** (`npm run import:payer-changes -- <alert.txt>`) reads the email's plain text, unwraps Gmail's link redirects, reads HCPCS codes out of the row text, and writes `data/payer-changes.json`. It writes nothing and exits 1 when any change line cannot be read, when the alert has no changes, or when the alert is older than the file's current edition (rerun with `--force` to replace it anyway). `--dry-run` prints the summary without writing.
+
+**Follow-up notes.** A row can carry a `review` object written by hand after a later check: `{ "date": "2026-12-11", "verdict": "Confirmed" | "Partly confirmed" | "Not confirmed", "text": "…", "source": { "label": "…", "url": "…" } }`. The converter copies each note to the same row (same payer, drug and effective date) in the next alert and lists any note whose row disappeared or was reworded, so it can be moved by hand. A row with a note that is not "Confirmed", or that the alert itself calls unconfirmed, counts under "Still to confirm".
+
+To update by hand from an alert email:
+
+```bash
+npm run import:payer-changes -- alert.txt --dry-run   # check the summary and warnings
+npm run import:payer-changes -- alert.txt
+npx vitest run --project unit tests/unit/payer-changes-parse.test.ts tests/unit/payer-changes-view.test.ts
+```
+
 ## Publisher files blocked from cloud egress (Purple Book)
 
 FDA's bot defense blocks the Purple Book CSV for cloud networks: Vercel gets a 404, and GitHub-hosted Actions runners get a 302 to `/apology_objects/abuse-detection-apology.html` for both the downloads page and the file (checked 2026-10-15 from two Azure regions). Ordinary networks are not blocked. The Vercel cron records its failure; the import is done from an operator's Mac by `scripts/refresh-purple-book.ts` (`npm run refresh:purple-book`):
