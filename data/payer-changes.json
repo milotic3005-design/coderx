@@ -1,0 +1,1214 @@
+{
+  "edition": "2026-12-11",
+  "alertSubject": "WA Infusion Coverage Alert - December 11, 2026 - 37 changes within 45 days",
+  "coverage": "2 checked | 15 partly | 17 not checked, of 34 payers",
+  "changes": [
+    {
+      "effective": "2026-12-01",
+      "payer": "UnitedHealthcare (Commercial)",
+      "plans": "Commercial",
+      "drug": "IV iron: Injectafer, Monoferric",
+      "codes": [],
+      "old": "Criteria counted 3 preferred irons",
+      "new": "Counts 4 (Venofer, Feraheme, Ferrlecit, Infed); Monoferric not medically necessary",
+      "currentPatients": "Yes: renewals",
+      "action": "Check renewals for documented failure of preferred irons.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "UHC · Iv iron replacement therapy",
+          "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/iv-iron-replacement-therapy.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2026-12-03",
+      "payer": "Premera/LifeWise",
+      "plans": "Premera, HMO, LifeWise",
+      "drug": "onasemnogene: Zolgensma, Itvisma",
+      "codes": [
+        "J3399",
+        "J3405"
+      ],
+      "old": "Advanced SMA was an exclusion",
+      "new": "Advanced SMA defined by clinical features (5.01.574); no PA for J3399, J3405, review still required",
+      "currentPatients": "No: one-time therapy",
+      "action": "Use the new definition on pending requests.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Premera · Policy updates",
+          "url": "https://www.premera.com/wa/provider/news/medical-policies/policy-updates/"
+        },
+        {
+          "label": "LifeWise · 070893 11",
+          "url": "https://www.lifewisewa.com/documents/070893_11.pdf"
+        },
+        {
+          "label": "Premera · 5.01.574 (2026-12-03)",
+          "url": "https://www.premera.com/medicalpolicies/5.01.574_2026-12-03.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2026-12-08",
+      "payer": "CHPW (Apple Health)",
+      "plans": "Apple Health",
+      "drug": "liraglutide (type 2 diabetes)",
+      "codes": [],
+      "old": "Non-preferred",
+      "new": "Back to preferred; PA still confirms diagnosis",
+      "currentPatients": "Check policy",
+      "action": "No action unless patients were switched off it.",
+      "status": "NEW",
+      "links": [
+        {
+          "label": "CHPW · Formulary changes",
+          "url": "https://www.chpw.org/bulletin-board/formulary-changes"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Aetna",
+      "plans": "Commercial and/or Medicare, by drug",
+      "drug": "Onivyde, Nplate, Blincyto, Rylaze, Oncaspar, Elitek, Evomela, others; Gazyva (Medicare)",
+      "codes": [],
+      "old": "No precertification",
+      "new": "Precertification required",
+      "currentPatients": "Check policy",
+      "action": "Check precert for January doses.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Aetna · Officelink updates october 2026 olu",
+          "url": "https://www.aetna.com/content/dam/aetna/pdfs/olu/officelink-updates-october-2026-olu.pdf"
+        },
+        {
+          "label": "Aetna · Officelink updates december 2026 olu",
+          "url": "https://www.aetna.com/content/dam/aetna/pdfs/olu/officelink-updates-december-2026-olu.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Aetna",
+      "plans": "Medicare Advantage",
+      "drug": "Part B preferred list: rituximab, trastuzumab, bevacizumab, denosumab, ustekinumab, infliximab",
+      "codes": [],
+      "old": "2026 list",
+      "new": "Ruxience, Truxima; Kanjinti, Ogivri; Mvasi; denosumab zoledronic acid first; IV ustekinumab Pyzchiva",
+      "currentPatients": "Check policy",
+      "action": "Check step rules for new starts; page gives no day, Jan 1 assumed.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Aetna · Aetna medicare advantage (ma)-2027 part…",
+          "url": "https://www.aetna.com/content/dam/aetna/pdfs/aetnacom/health-care-professionals/aetna-medicare-advantage-(ma)-2027-part-B-preferred-drug-list.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Ambetter (Exchange formulary)",
+      "plans": "Exchange",
+      "drug": "Infused cancer drugs incl. Mvasi, Zirabev, Ogivri, Trazimera, Kanjinti, Yervoy, Kyprolis, paclitaxel",
+      "codes": [],
+      "old": "On formulary",
+      "new": "Removed from formulary; no alternatives listed",
+      "currentPatients": "Check policy: exception may be requested",
+      "action": "Confirm medical-benefit coverage per drug; request exceptions before January.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Ambetter · WA Formulary Change 2027",
+          "url": "https://www.ambetterhealth.com/content/dam/centene/Coordinated%20Care/ambetter/PDFs/WA-Formulary-Change-2027.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Ambetter (Exchange formulary)",
+      "plans": "Exchange",
+      "drug": "Stelara and IV ustekinumab, Steqeyma SC, Simponi Aria, HyQvia, Cerezyme, Elaprase, Prolastin-C",
+      "codes": [],
+      "old": "On formulary",
+      "new": "Removed from formulary",
+      "currentPatients": "Check policy: exception may be requested",
+      "action": "List affected members; confirm alternatives or exceptions.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Ambetter · WA Formulary Change 2027",
+          "url": "https://www.ambetterhealth.com/content/dam/centene/Coordinated%20Care/ambetter/PDFs/WA-Formulary-Change-2027.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "CHPW (Apple Health)",
+      "plans": "Apple Health",
+      "drug": "Many parenteral antibiotics and antifungals",
+      "codes": [],
+      "old": "Pharmacy benefit",
+      "new": "Medical benefit only",
+      "currentPatients": "Yes: billing route changes",
+      "action": "List home infusion patients; set up medical-benefit authorization and billing.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "CHPW · Formulary changes",
+          "url": "https://www.chpw.org/bulletin-board/formulary-changes"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "CHPW (Apple Health)",
+      "plans": "Apple Health",
+      "drug": "estradiol valerate vial; Premarin vial",
+      "codes": [],
+      "old": "Prior authorization",
+      "new": "Preferred; no PA required",
+      "currentPatients": "Check policy",
+      "action": "Update order sets; no PA needed after Jan 1.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "CHPW · Formulary changes",
+          "url": "https://www.chpw.org/bulletin-board/formulary-changes"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "CHPW (Apple Health)",
+      "plans": "Apple Health",
+      "drug": "omalizumab: Xolair; denosumab: Prolia syringe",
+      "codes": [],
+      "old": "Prior drug list status",
+      "new": "Xolair non-preferred (Omlyclo preferred); Prolia syringe preferred",
+      "currentPatients": "Check policy",
+      "action": "Check Apple Health drug list before 2027 Xolair doses.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "CHPW · Formulary changes",
+          "url": "https://www.chpw.org/bulletin-board/formulary-changes"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Cigna",
+      "plans": "Commercial medical benefit",
+      "drug": "Belrapzo, Bendeka, Vivimusta; leuprolide 22.5 mg; Rolvedon; Novarel, hCG",
+      "codes": [],
+      "old": "Covered",
+      "new": "Non-preferred; not covered on Pathwell Specialty plans",
+      "currentPatients": "Check policy",
+      "action": "Use listed alternatives: generic bendamustine, Eligard, Firmagon, preferred pegfilgrastim, Pregnyl.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Cigna · 2027 prescription drug list changes",
+          "url": "https://v.static.cigna.com/assets/chcp/pdf/resourceLibrary/prescription/2027-prescription-drug-list-changes.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Coordinated Care",
+      "plans": "Apple Health and Ambetter",
+      "drug": "Decnupaz, Cligavyx, Revtorpyk, Sarclisa Escena, Avopef, Evdi, Favlyxa, Phyrago",
+      "codes": [],
+      "old": "Not listed",
+      "new": "Evolent PA required (medical and pharmacy)",
+      "currentPatients": "Check policy",
+      "action": "Send these oncology requests to Evolent.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Coordinated Care · Sept 2026 provider news",
+          "url": "https://www.coordinatedcarehealth.com/newsroom/sept-2026-provider-news.html"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Humana (Medicare Advantage)",
+      "plans": "Medicare Advantage",
+      "drug": "Part B step list: denosumab, rituximab, trastuzumab, ustekinumab, IV iron",
+      "codes": [],
+      "old": "2026 list",
+      "new": "Prolia, Enoby, Xgeva, Xtrenbo; Riabni, Ruxience; Ogivri, Trazimera; Yesintek, Otulfi IV; Venofer, Infed",
+      "currentPatients": "No: paid claim in past year exempt",
+      "action": "Use the 2027 list for new starts.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Humana · 2027 Part B step therapy preferred dru…",
+          "url": "https://assets.humana.com/is/content/humana/2027%20Part%20B%20step%20therapy%20preferred%20drug%20listpdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Medicare (CMS)",
+      "plans": "Hospital outpatient",
+      "drug": "All 340B-acquired Part B drugs",
+      "codes": [],
+      "old": "Previous hospital outpatient drug rate",
+      "new": "Paid at ASP minus 28% (CY 2027)",
+      "currentPatients": "Yes: payment only",
+      "action": "Director and finance: model the loss and confirm any exemption before Jan 1.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "CMS · Calendar year 2027 hospital outpatient pr…",
+          "url": "https://www.cms.gov/newsroom/fact-sheets/calendar-year-2027-hospital-outpatient-prospective-payment-system-opps-ambulatory-surgical-center-0"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Medicare (CMS)",
+      "plans": "Part B",
+      "drug": "HCPCS, ASP pricing and NDC-HCPCS crosswalk files",
+      "codes": [],
+      "old": "2026 files",
+      "new": "January ASP and crosswalk files posted as preliminary (Dec 7)",
+      "currentPatients": "Yes: billing codes and rates",
+      "action": "Billing: update codes, units and rates before Jan 1; recheck when final.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "CMS · Asp pricing files",
+          "url": "https://www.cms.gov/medicare/payment/part-b-drugs/asp-pricing-files"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Molina",
+      "plans": "Apple Health: J0644, J9192. Marketplace: other codes",
+      "drug": "New drug PA codes (Marketplace adds 13, incl. J3242, J9279)",
+      "codes": [
+        "J0644",
+        "J9192",
+        "J3242",
+        "J9279"
+      ],
+      "old": "No PA listed",
+      "new": "PA required",
+      "currentPatients": "Check policy",
+      "action": "Check codes before January. Apple Health adult cancer requests go to Evolent.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Molina · 4177H 2610PriorAuthorizationChangeEffe…",
+          "url": "https://www.molinahealthcare.com/-/media/Project/PWS/Healthcare/PDF/PDF/Providers/WA/Communications/2026/4177H-2610PriorAuthorizationChangeEffectiveJanuary12027_R.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Premera/LifeWise",
+      "plans": "Premera individual (not HMO)",
+      "drug": "All medical-benefit services and drugs",
+      "codes": [],
+      "old": "Separate individual policies; Evolent PA",
+      "new": "Main Premera policies; PA through Availity or Premera forms",
+      "currentPatients": "Yes: open PAs transfer",
+      "action": "Send requests made in 2026 to Evolent, whatever the service date.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Premera · Faq",
+          "url": "https://www.premera.com/wa/provider/individual-plans/faq/"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Premera/LifeWise",
+      "plans": "Metallic drug lists",
+      "drug": "Cimzia, Orencia SC, Simponi SC, Zymfentra",
+      "codes": [],
+      "old": "Covered",
+      "new": "No longer covered",
+      "currentPatients": "Check policy",
+      "action": "Find Metallic-plan patients; arrange alternative or exception.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Premera · 068474 Q1",
+          "url": "https://www.premera.com/documents/068474_Q1.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Premera/LifeWise",
+      "plans": "All lines",
+      "drug": "Provider-administered drugs: payment",
+      "codes": [],
+      "old": "Separate out-of-network drug pricing",
+      "new": "New standard drug fee schedule; also default out-of-network rate",
+      "currentPatients": "Yes: payment only",
+      "action": "Finance: compare new drug rates with acquisition cost.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Premera · Premeras new standard in network fee…",
+          "url": "https://employernews.premera.com/premeras-new-standard-in-network-fee-schedule-delivers-automatic-medical-drug-and-medical-equipment-cost-protection/"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Premera/LifeWise",
+      "plans": "Pharmacy drug lists",
+      "drug": "adalimumab: Simlandi, Yuflyma, adalimumab-ryvk, -adbm(CF)",
+      "codes": [],
+      "old": "Covered",
+      "new": "Non-preferred, or not covered on Essentials and Metallic lists",
+      "currentPatients": "Check policy",
+      "action": "Check member drug list; move to a listed alternative.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Premera · 068474 Q1",
+          "url": "https://www.premera.com/documents/068474_Q1.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Premera/LifeWise",
+      "plans": "Premera, HMO, LifeWise",
+      "drug": "bevacizumab: Avastin, Alymsys, Avzivi, Jobevne; Eylea (ROP)",
+      "codes": [],
+      "old": "Non-preferred",
+      "new": "Try all preferred bevacizumab first (5.01.517); Eylea needs Pavblu first (5.01.620)",
+      "currentPatients": "Check policy: no grandfathering seen",
+      "action": "Use preferred product for new starts; review current patients.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Premera · Policy updates",
+          "url": "https://www.premera.com/wa/provider/news/medical-policies/policy-updates/"
+        },
+        {
+          "label": "LifeWise · 070893 11",
+          "url": "https://www.lifewisewa.com/documents/070893_11.pdf"
+        },
+        {
+          "label": "Premera · 5.01.517 (2027-01-01)",
+          "url": "https://www.premera.com/medicalpolicies/5.01.517_2027-01-01.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Premera/LifeWise",
+      "plans": "Premera, HMO, LifeWise",
+      "drug": "rituximab: Truxima",
+      "codes": [],
+      "old": "Preferred",
+      "new": "Non-preferred (5.01.556, 2.03.502, 5.01.647)",
+      "currentPatients": "Check policy: no grandfathering seen",
+      "action": "Find Truxima patients now; switch orders or request exception before Jan 1.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Premera · Policy updates",
+          "url": "https://www.premera.com/wa/provider/news/medical-policies/policy-updates/"
+        },
+        {
+          "label": "LifeWise · 070893 11",
+          "url": "https://www.lifewisewa.com/documents/070893_11.pdf"
+        },
+        {
+          "label": "Premera · 5.01.556 (2027-01-01)",
+          "url": "https://www.premera.com/medicalpolicies/5.01.556_2027-01-01.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Premera/LifeWise",
+      "plans": "Premera, HMO, LifeWise",
+      "drug": "trastuzumab: Kanjinti",
+      "codes": [],
+      "old": "Preferred",
+      "new": "Non-preferred (5.01.514)",
+      "currentPatients": "Check policy: no grandfathering seen",
+      "action": "Move Kanjinti patients before first 2027 dose.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Premera · Policy updates",
+          "url": "https://www.premera.com/wa/provider/news/medical-policies/policy-updates/"
+        },
+        {
+          "label": "LifeWise · 070893 11",
+          "url": "https://www.lifewisewa.com/documents/070893_11.pdf"
+        },
+        {
+          "label": "Premera · 5.01.514 (2027-01-01)",
+          "url": "https://www.premera.com/medicalpolicies/5.01.514_2027-01-01.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Premera/LifeWise",
+      "plans": "Premera, HMO, LifeWise",
+      "drug": "ustekinumab: Stelara IV and SC",
+      "codes": [],
+      "old": "Preferred alternative",
+      "new": "Non-preferred (5.01.563, 5.01.629, 5.01.645)",
+      "currentPatients": "Check policy: renewal needs documented response",
+      "action": "Review Stelara patients; request a preferred biosimilar before Jan 1.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Premera · Policy updates",
+          "url": "https://www.premera.com/wa/provider/news/medical-policies/policy-updates/"
+        },
+        {
+          "label": "LifeWise · 070893 11",
+          "url": "https://www.lifewisewa.com/documents/070893_11.pdf"
+        },
+        {
+          "label": "Premera · 5.01.563 (2027-01-01)",
+          "url": "https://www.premera.com/medicalpolicies/5.01.563_2027-01-01.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Regence/Asuris",
+      "plans": "Commercial, Medicare Advantage",
+      "drug": "Medicare Part B oncology; pemetrexed: Axtle",
+      "codes": [],
+      "old": "Not on these policies",
+      "new": "Datroway, Ziihera, Zynlonta and 4 others added; generic pemetrexed before Axtle",
+      "currentPatients": "Check policy",
+      "action": "Check PA need before 2027 doses (dru-m003, dru-m001).",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Regence · Medication policy updates",
+          "url": "https://www.regence.com/provider/library/policies-guidelines/medication-policy-updates"
+        },
+        {
+          "label": "Asuris · Medication policy updates",
+          "url": "https://www.asuris.com/provider/library/policies-guidelines/medication-policy-updates"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Regence/Asuris",
+      "plans": "Commercial; confirm UMP, BridgeSpan",
+      "drug": "Site of care: Qivigy, Yimmugo, PiaSky, Crysvita, Evkeeza, other rare-disease drugs",
+      "codes": [],
+      "old": "Not in site-of-care program",
+      "new": "Site-of-care review (dru408). Specialty list adds denosumab biosimilars, SC immunotherapy (dru764)",
+      "currentPatients": "Check policy",
+      "action": "Confirm infusion site and specialty benefit before 2027 doses.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Regence · Medication policy updates",
+          "url": "https://www.regence.com/provider/library/policies-guidelines/medication-policy-updates"
+        },
+        {
+          "label": "Asuris · Medication policy updates",
+          "url": "https://www.asuris.com/provider/library/policies-guidelines/medication-policy-updates"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Regence/Asuris",
+      "plans": "Commercial; confirm UMP, BridgeSpan",
+      "drug": "denosumab, cancer: Xgeva, Wyost and others",
+      "codes": [],
+      "old": "Xgeva, Wyost usable",
+      "new": "Carried: Bilprevda, Osenvelt, Xtrenbo preferred (dru393); not confirmed",
+      "currentPatients": "Yes: must switch Jan 1 (unconfirmed)",
+      "action": "Verify in portal; policy dru393 opened today shows Bilprevda, Wyost preferred (Jun 1, 2026).",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Regence · Dru393reg",
+          "url": "https://regence.myprime.com/content/dam/prime/memberportal/forms/AuthorForms/Cambia/Program_Summaries/dru393reg.pdf"
+        },
+        {
+          "label": "Regence · Medication policy updates",
+          "url": "https://www.regence.com/provider/library/policies-guidelines/medication-policy-updates"
+        }
+      ],
+      "review": {
+        "date": "2026-12-11",
+        "verdict": "Partly confirmed",
+        "text": "The same newsletter names Bilprevda, Osenvelt and Xtrenbo preferred under dru393. Regence's posted dru393 is still the Jun 1, 2026 version (Bilprevda, Wyost). Staying on Xgeva needs a new PA.",
+        "source": {
+          "label": "BridgeSpan Provider News · Oct 2026, p. 5",
+          "url": "https://beonbrand.getbynder.com/asset/70aee355-fb9d-4bbc-abf4-2804ef99fa6e/Provider-News-October-2026.pdf"
+        }
+      }
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Regence/Asuris",
+      "plans": "Commercial; confirm UMP, BridgeSpan",
+      "drug": "denosumab, osteoporosis: Prolia, Jubbonti and others",
+      "codes": [],
+      "old": "Prolia, Jubbonti usable",
+      "new": "Carried: Bildyos, Enoby, Stoboclo preferred (dru223); not confirmed",
+      "currentPatients": "Yes: must switch Jan 1 (unconfirmed)",
+      "action": "Verify in portal; policy dru223 opened today shows Bildyos, Jubbonti preferred (Sep 1, 2026).",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Regence · Dru223reg",
+          "url": "https://regence.myprime.com/content/dam/prime/memberportal/forms/AuthorForms/Cambia/Program_Summaries/dru223reg.pdf"
+        },
+        {
+          "label": "Regence · Medication policy updates",
+          "url": "https://www.regence.com/provider/library/policies-guidelines/medication-policy-updates"
+        }
+      ],
+      "review": {
+        "date": "2026-12-11",
+        "verdict": "Partly confirmed",
+        "text": "BridgeSpan's October newsletter names policy dru223: Bildyos, Enoby and Stoboclo preferred from Jan 1, Ponlimsi also non-preferred. An approved PA for a non-preferred product carries over to a preferred one with no new PA; patients move at their first fill on or after Jan 1. Regence's posted dru223 is still the Sep 1, 2026 version (Bildyos, Jubbonti), so verify in the portal.",
+        "source": {
+          "label": "BridgeSpan Provider News · Oct 2026, p. 5",
+          "url": "https://beonbrand.getbynder.com/asset/70aee355-fb9d-4bbc-abf4-2804ef99fa6e/Provider-News-October-2026.pdf"
+        }
+      }
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Regence/Asuris",
+      "plans": "Commercial, Medicare Advantage",
+      "drug": "trastuzumab: Kanjinti; bevacizumab: Vegzelma",
+      "codes": [],
+      "old": "Kanjinti preferred",
+      "new": "Use Ogivri, Ontruzant, Trazimera; Vegzelma added as preferred",
+      "currentPatients": "Yes: commercial must switch; check MA",
+      "action": "Switch commercial patients before Jan 1 (dru620, dru-m001).",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Regence · Medication policy updates",
+          "url": "https://www.regence.com/provider/library/policies-guidelines/medication-policy-updates"
+        },
+        {
+          "label": "Asuris · Medication policy updates",
+          "url": "https://www.asuris.com/provider/library/policies-guidelines/medication-policy-updates"
+        }
+      ],
+      "review": {
+        "date": "2026-12-11",
+        "verdict": "Not confirmed",
+        "text": "Regence's posted dru620 (Jun 1, 2026) still prefers Kanjinti and lists Ogivri, Ontruzant and Trazimera as non-preferred; for bevacizumab it lists only Mvasi and Zirabev. Check the portal before switching anyone.",
+        "source": {
+          "label": "Regence · dru620 (Jun 1, 2026)",
+          "url": "https://regence.myprime.com/content/dam/prime/memberportal/forms/AuthorForms/Cambia/Program_Summaries/dru620reg.pdf"
+        }
+      }
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "Uniform Medical Plan (UMP)",
+      "plans": "UMP",
+      "drug": "tocilizumab: Actemra, Tofidence",
+      "codes": [],
+      "old": "Continuation allowed for established new members",
+      "new": "Needs intolerance or contraindication to Avtozma and Tyenne",
+      "currentPatients": "Yes: members new to UMP",
+      "action": "Screen new January UMP enrollees on tocilizumab.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Regence · Medication policy updates",
+          "url": "https://www.regence.com/provider/library/policies-guidelines/medication-policy-updates"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "UnitedHealthcare (Commercial)",
+      "plans": "Commercial",
+      "drug": "Benlysta, Gazyva, G-CSFs, oncology, ophthalmic VEGF (revised policies); Zanvastro (new)",
+      "codes": [],
+      "old": "Current rules",
+      "new": "Policies revised or new (criteria not read)",
+      "currentPatients": "Check policy",
+      "action": "Open each revised policy before ordering.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "UHC · Medical policy update bulletin december 2…",
+          "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/medical-policy-update-bulletin-december-2026.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "UnitedHealthcare (Commercial)",
+      "plans": "Commercial, plan types vary",
+      "drug": "New PA: denosumab (Boncresa, Bosaya, Osvyrti), Filkri, Omlyclo",
+      "codes": [],
+      "old": "Current rules",
+      "new": "New PA",
+      "currentPatients": "Yes: at renewal",
+      "action": "Check each drug's plan type.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "UHC · Medical policy update bulletin december 2…",
+          "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/medical-policy-update-bulletin-december-2026.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "UnitedHealthcare (Commercial)",
+      "plans": "Commercial",
+      "drug": "Oncology: bevacizumab; melanoma immunotherapy",
+      "codes": [],
+      "old": "Vegzelma non-preferred",
+      "new": "Mvasi, Vegzelma preferred; Zirabev, Avastin not; Opdualag non-preferred",
+      "currentPatients": "Check policy",
+      "action": "Review Zirabev and Opdualag orders before Jan 1.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "UHC · Oncology medication clinical coverage pol…",
+          "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/index/commercial/oncology-medication-clinical-coverage-policy-01012027.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "UnitedHealthcare (Community Plan)",
+      "plans": "Community Plan; WA use not stated",
+      "drug": "denosumab, FcRn blockers, Saphnelo (revised); IV iron, omalizumab (revised Dec 1)",
+      "codes": [],
+      "old": "Current policies",
+      "new": "Policies revised",
+      "currentPatients": "Check policy",
+      "action": "Confirm in portal whether WA Apple Health members are affected.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "UHC · Community plan medical policy update bull…",
+          "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/mpub-archives/comm-plan/community-plan-medical-policy-update-bulletin-november-2026.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "UnitedHealthcare (Exchange)",
+      "plans": "Individual",
+      "drug": "aflibercept biosimilars: Ahzantive, Enzeevu, Yesafili",
+      "codes": [],
+      "old": "Available",
+      "new": "Excluded or non-preferred; hospital outpatient must use specialty pharmacy",
+      "currentPatients": "Yes: PAs honored until end date",
+      "action": "Switch to a listed alternative; plan specialty pharmacy supply.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "UHC · Med benefit specialty drug update bulleti…",
+          "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/resources/news/2026/sdub/med-benefit-specialty-drug-update-bulletin-october-2026.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-01",
+      "payer": "UnitedHealthcare (Medicare Advantage)",
+      "plans": "Medicare Advantage",
+      "drug": "Part B step therapy list (rituximab, trastuzumab, infliximab, IV iron, more)",
+      "codes": [],
+      "old": "2026 list",
+      "new": "More drugs added; PA required",
+      "currentPatients": "No: use in past 365 days exempt",
+      "action": "Check the 2027 preferred list for every new start.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "UHC · Medicare b step therapy program nn append…",
+          "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/resources/network-bulletin/medicare-b-step-therapy-program-nn-appendix.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-01-16",
+      "payer": "Noridian JF (Medicare Part B)",
+      "plans": "Part B",
+      "drug": "eplontersen: Wainua; SC furosemide",
+      "codes": [
+        "J1941"
+      ],
+      "old": "Wainua not excluded; J1941 excluded",
+      "new": "Wainua added to self-administered exclusion; J1941 removed",
+      "currentPatients": "Yes: Wainua",
+      "action": "Do not bill Wainua to Part B from Jan 16.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Noridian · Self administered drug exclusion lis…",
+          "url": "https://med.noridianmedicare.com/web/jfb/article-detail/-/view/10534/self-administered-drug-exclusion-list-a53033-r50-effective-january-16-2027"
+        }
+      ]
+    },
+    {
+      "effective": "2027-02-01",
+      "payer": "Kaiser WA",
+      "plans": "Commercial",
+      "drug": "Cimzia; Vyvgart Hytrulo syringe",
+      "codes": [],
+      "old": "Medical benefit",
+      "new": "Pharmacy benefit only",
+      "currentPatients": "No: current approvals unaffected",
+      "action": "Route new requests to the pharmacy benefit.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Kaiser · Letters",
+          "url": "https://wa-provider.kaiserpermanente.org/communications/letters"
+        }
+      ]
+    },
+    {
+      "effective": "2027-02-01",
+      "payer": "Kaiser WA",
+      "plans": "Medicare Part B",
+      "drug": "Evenity; Encelto",
+      "codes": [],
+      "old": "No PA",
+      "new": "PA required (Table 1 list)",
+      "currentPatients": "Check policy",
+      "action": "Obtain PA for doses from Feb 1.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Kaiser · Letters",
+          "url": "https://wa-provider.kaiserpermanente.org/communications/letters"
+        }
+      ]
+    },
+    {
+      "effective": "2027-02-01",
+      "payer": "Kaiser WA",
+      "plans": "Commercial",
+      "drug": "efgartigimod: Vyvgart Hytrulo vial (CIDP)",
+      "codes": [],
+      "old": "No syringe step",
+      "new": "Must use preferred formulation (syringe) first",
+      "currentPatients": "No: current approvals unaffected",
+      "action": "Add syringe history to new CIDP requests.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Kaiser · Letters",
+          "url": "https://wa-provider.kaiserpermanente.org/communications/letters"
+        }
+      ]
+    },
+    {
+      "effective": "2027-02-05",
+      "payer": "Premera/LifeWise",
+      "plans": "Premera, HMO, LifeWise",
+      "drug": "Decnupaz, Cligavyx, Loargys",
+      "codes": [
+        "J1818"
+      ],
+      "old": "No specific criteria",
+      "new": "Added with criteria (5.01.540, 5.01.618, 5.01.611); J1818 needs PA",
+      "currentPatients": "Check policy",
+      "action": "Use new criteria.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Premera · Policy updates",
+          "url": "https://www.premera.com/wa/provider/news/medical-policies/policy-updates/"
+        },
+        {
+          "label": "LifeWise · 070893 11",
+          "url": "https://www.lifewisewa.com/documents/070893_11.pdf"
+        },
+        {
+          "label": "Premera · 5.01.540 (2027-02-05)",
+          "url": "https://www.premera.com/medicalpolicies/5.01.540_2027-02-05.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-02-05",
+      "payer": "Premera/LifeWise",
+      "plans": "Premera, HMO, LifeWise",
+      "drug": "Keytruda Qlex, Opdivo Qvantig, Tecentriq Hybreza",
+      "codes": [],
+      "old": "SC form allowed",
+      "new": "IV form required (5.01.591)",
+      "currentPatients": "Check policy",
+      "action": "Order IV forms for new starts; review SC patients.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Premera · Policy updates",
+          "url": "https://www.premera.com/wa/provider/news/medical-policies/policy-updates/"
+        },
+        {
+          "label": "LifeWise · 070893 11",
+          "url": "https://www.lifewisewa.com/documents/070893_11.pdf"
+        },
+        {
+          "label": "Premera · 5.01.591 (2027-02-05)",
+          "url": "https://www.premera.com/medicalpolicies/5.01.591_2027-02-05.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-03-01",
+      "payer": "Kaiser WA",
+      "plans": "Commercial, age 13+",
+      "drug": "Site of care: Imfinzi, Tecentriq, Opdualag, Opdivo Qvantig, lanreotide, octreotide LAR",
+      "codes": [],
+      "old": "Hospital outpatient allowed",
+      "new": "Non-hospital site unless exception; PA (octreotide: site review only)",
+      "currentPatients": "Check policy: new starts",
+      "action": "Plan site moves; bevacizumab, denosumab, trastuzumab exception doses also change.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Kaiser · Letters",
+          "url": "https://wa-provider.kaiserpermanente.org/communications/letters"
+        }
+      ]
+    },
+    {
+      "effective": "2027-03-01",
+      "payer": "Kaiser WA",
+      "plans": "Commercial, Medicare",
+      "drug": "omalizumab: Xolair",
+      "codes": [],
+      "old": "No biosimilar step",
+      "new": "Omlyclo first; Medicare Part B step therapy added",
+      "currentPatients": "No: current approvals or past-year use",
+      "action": "Use Omlyclo for new starts.",
+      "status": "REPEAT",
+      "links": [
+        {
+          "label": "Kaiser · Letters",
+          "url": "https://wa-provider.kaiserpermanente.org/communications/letters"
+        }
+      ]
+    },
+    {
+      "effective": "2027-03-01",
+      "payer": "Regence/Asuris",
+      "plans": "Commercial, Medicare Advantage",
+      "drug": "Elzonris; Vivimusta (MA)",
+      "codes": [],
+      "old": "Current criteria",
+      "new": "Elzonris needs CD123 positivity; generic bendamustine before Vivimusta",
+      "currentPatients": "Check policy",
+      "action": "Add CD123 result to Elzonris requests.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Regence · Medication policy updates",
+          "url": "https://www.regence.com/provider/library/policies-guidelines/medication-policy-updates"
+        }
+      ]
+    },
+    {
+      "effective": "2027-03-03",
+      "payer": "Premera/LifeWise",
+      "plans": "Premera, HMO, LifeWise",
+      "drug": "Otarmeni (gene therapy, OTOF hearing loss); oncology code J9279",
+      "codes": [
+        "J9279"
+      ],
+      "old": "Not listed",
+      "new": "Criteria added (5.01.642); J9279 needs PA (5.01.540)",
+      "currentPatients": "Check policy",
+      "action": "Add to PA criteria list for March.",
+      "status": "NEW",
+      "links": [
+        {
+          "label": "Premera · Policy updates",
+          "url": "https://www.premera.com/wa/provider/news/medical-policies/policy-updates/"
+        },
+        {
+          "label": "LifeWise · 070893 11",
+          "url": "https://www.lifewisewa.com/documents/070893_11.pdf"
+        },
+        {
+          "label": "Premera · 5.01.642 (2027-03-03)",
+          "url": "https://www.premera.com/medicalpolicies/5.01.642_2027-03-03.pdf"
+        }
+      ]
+    },
+    {
+      "effective": "2027-03-15",
+      "payer": "Regence/Asuris",
+      "plans": "Commercial; confirm UMP, BridgeSpan",
+      "drug": "pegloticase: Krystexxa",
+      "codes": [],
+      "old": "No PA",
+      "new": "PA and site-of-care review",
+      "currentPatients": "Check policy",
+      "action": "Submit PA and confirm site before Mar 15.",
+      "status": "NOT RE-CHECKED",
+      "links": [
+        {
+          "label": "Regence · Medication policy updates",
+          "url": "https://www.regence.com/provider/library/policies-guidelines/medication-policy-updates"
+        }
+      ]
+    },
+    {
+      "effective": "2027-04-01",
+      "payer": "Aetna",
+      "plans": "Commercial pharmacy drug lists",
+      "drug": "Specialty, brand and generic drug list changes",
+      "codes": [],
+      "old": "Current lists",
+      "new": "Preferred status, PA and step rules change; list viewable from Feb 1",
+      "currentPatients": "Check policy",
+      "action": "Review the list on Feb 1 for infused drugs on the pharmacy benefit.",
+      "status": "NEW",
+      "links": [
+        {
+          "label": "Aetna · Officelink updates december 2026 olu",
+          "url": "https://www.aetna.com/content/dam/aetna/pdfs/olu/officelink-updates-december-2026-olu.pdf"
+        }
+      ]
+    }
+  ],
+  "flags": [
+    "Regence dru393 (opened today, eff. Jun 1, 2026) lists Bilprevda, Wyost preferred; the carried Jan 1 row says Bilprevda, Osenvelt, Xtrenbo. Unconfirmed.",
+    "Regence dru223 (opened today, eff. Sep 1, 2026) lists Bildyos, Jubbonti preferred; the carried Jan 1 row says Bildyos, Enoby, Stoboclo. Unconfirmed.",
+    "UMP drug list PDF has no date (footer 2024) and shows Kanjinti, Stelara preferred; it conflicts with the carried UMP and Regence rows. Not relied on.",
+    "Regence, Asuris, BridgeSpan and UMP update pages again returned no readable content; a search surfaced only a test host (http://www-uat2.asuris.com), not used.",
+    "Aetna Medicare Advantage 2027 Part B list says only January 2027; Jan 1 assumed.",
+    "Coordinated Care table lists J9999 for most drugs and J8999 for oral dasatinib, a possible coding error."
+  ],
+  "sources": [
+    {
+      "payer": "Washington Medicaid: HCA fee-for-service / PDL",
+      "status": "PARTLY",
+      "newest": "PDL page, Dec 2026",
+      "note": "Page shows no dated changes; drug list file not opened"
+    },
+    {
+      "payer": "Molina Apple Health",
+      "status": "PARTLY",
+      "newest": "Updates page, Dec 2026",
+      "note": "Page lists no Jan 2027 notice; 2 searches found only older items; Jan PA row not re-confirmed"
+    },
+    {
+      "payer": "CHPW Apple Health",
+      "status": "PARTLY",
+      "newest": "Formulary changes, Dec 8",
+      "note": "Formulary and PA pages read; earlier bulletins not opened"
+    },
+    {
+      "payer": "Coordinated Care Apple Health",
+      "status": "PARTLY",
+      "newest": "Sept 2026 news",
+      "note": "Evolent PA row re-confirmed; later bulletins not found"
+    },
+    {
+      "payer": "UnitedHealthcare Community Plan",
+      "status": "PARTLY",
+      "newest": "Nov 2026 bulletin",
+      "note": "Opened; WA use not stated"
+    },
+    {
+      "payer": "Wellpoint Apple Health",
+      "status": "PARTLY",
+      "newest": "Pharmacy page, Dec 2026",
+      "note": "Page says Apple Health single PDL; no dated changes found; 1 search"
+    },
+    {
+      "payer": "Regence (incl. Oregon)",
+      "status": "PARTLY",
+      "newest": "Policies dru393, dru223",
+      "note": "Update pages blank (3 tried plus http://blue.regence.com); 2 policies opened show different preferred products"
+    },
+    {
+      "payer": "Asuris",
+      "status": "PARTLY",
+      "newest": "Shared Regence policies",
+      "note": "2 pages and 1 search gave no list; rows not re-checked"
+    },
+    {
+      "payer": "BridgeSpan",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Update page, library search and policy search all gave no content"
+    },
+    {
+      "payer": "Uniform Medical Plan",
+      "status": "PARTLY",
+      "newest": "Undated UMP drug list PDF",
+      "note": "Recent-updates page blank; PDF is old (2024 footer)"
+    },
+    {
+      "payer": "Premera (HMO, individual, MA)",
+      "status": "PARTLY",
+      "newest": "Dec 2026 bulletin",
+      "note": "Updates page, Dec page and archive index read; Sept to Nov bulletins, drug list page, MA not opened"
+    },
+    {
+      "payer": "LifeWise WA",
+      "status": "PARTLY",
+      "newest": "Nov 2026 update",
+      "note": "LifeWise document opened"
+    },
+    {
+      "payer": "Aetna commercial",
+      "status": "PARTLY",
+      "newest": "Dec 2026 OfficeLink",
+      "note": "Dec and Oct OfficeLink opened; formulary page not opened"
+    },
+    {
+      "payer": "Aetna Medicare Advantage",
+      "status": "PARTLY",
+      "newest": "2027 MA Part B list",
+      "note": "MA list opened; MAPD list not opened"
+    },
+    {
+      "payer": "Medicare Part B: Noridian JF",
+      "status": "CHECKED",
+      "newest": "Dec 10, 2026 updates",
+      "note": "Home page and SAD list article R50 opened"
+    },
+    {
+      "payer": "Medicare: CMS ASP, HCPCS, OPPS",
+      "status": "PARTLY",
+      "newest": "Jan 2027 ASP prelim, CY2027 OPPS sheet",
+      "note": "HCPCS quarterly file itself not opened"
+    },
+    {
+      "payer": "UnitedHealthcare commercial, UMR, Surest",
+      "status": "PARTLY",
+      "newest": "Dec 2026 bulletin",
+      "note": "Bulletin opened; revised policies and Surest not read"
+    },
+    {
+      "payer": "Cigna",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened this run; row carried"
+    },
+    {
+      "payer": "Kaiser WA (incl. Medicare Advantage)",
+      "status": "CHECKED",
+      "newest": "Dec 4, 2026 letters",
+      "note": "Letters page re-read"
+    },
+    {
+      "payer": "Kaiser Permanente Northwest",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened this run"
+    },
+    {
+      "payer": "UnitedHealthcare Medicare Advantage",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not re-opened"
+    },
+    {
+      "payer": "Humana Medicare Advantage",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not re-opened"
+    },
+    {
+      "payer": "Wellcare Medicare Advantage",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened this run"
+    },
+    {
+      "payer": "Molina Medicare",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened this run"
+    },
+    {
+      "payer": "CHPW Medicare Advantage",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened this run"
+    },
+    {
+      "payer": "Ambetter Exchange",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not re-opened; rows carried"
+    },
+    {
+      "payer": "Molina Exchange",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not re-opened; row carried"
+    },
+    {
+      "payer": "CHPW Exchange",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened"
+    },
+    {
+      "payer": "Wellpoint Exchange",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened"
+    },
+    {
+      "payer": "UnitedHealthcare Exchange",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not re-opened; row carried"
+    },
+    {
+      "payer": "TRICARE West",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened this run"
+    },
+    {
+      "payer": "VA Community Care",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened"
+    },
+    {
+      "payer": "Washington L&I",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened this run"
+    },
+    {
+      "payer": "Blue Cross Federal Employee Program",
+      "status": "NOT CHECKED",
+      "newest": "",
+      "note": "Not opened this run"
+    }
+  ]
+}
