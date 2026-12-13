@@ -14,12 +14,12 @@ export const CHANGE_TYPES = [
 ] as const;
 export type ChangeType = (typeof CHANGE_TYPES)[number]["id"];
 
-/** "In effect or due within N days" mirrors the alert's own ACT NOW list (in effect or within 45 days). */
+/** "Within N days" also keeps changes already in effect, like the alert's own ACT NOW list (in effect or within 45 days). */
 export const WINDOWS = [
-  { id: "14", label: "In effect or due within 14 days" },
-  { id: "30", label: "In effect or due within 30 days" },
-  { id: "45", label: "In effect or due within 45 days" },
-  { id: "90", label: "In effect or due within 90 days" },
+  { id: "14", label: "Within 14 days" },
+  { id: "30", label: "Within 30 days" },
+  { id: "45", label: "Within 45 days" },
+  { id: "90", label: "Within 90 days" },
   { id: "now", label: "Already in effect" },
   { id: "all", label: "Any date" },
 ] as const;
