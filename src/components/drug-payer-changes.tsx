@@ -12,7 +12,8 @@ import { ChangeDetails, StatusChips } from "@/components/tools/payer-change-deta
 import { PreferredTable } from "@/components/tools/preferred-biosimilars";
 import { benchmarkUnlocked } from "@/lib/benchmark-access";
 import { formatDate } from "@/lib/format";
-import { biosimilarMap, payerChanges } from "@/lib/payer-changes/data";
+import { currentPolicies, type PolicyRow, type PolicyStatus } from "@/lib/payer-changes/current-policies";
+import { biosimilarMap, ivIronPolicies, payerChanges } from "@/lib/payer-changes/data";
 import { matchChanges, preferredColumns, type DrugMatch, type DrugNames } from "@/lib/payer-changes/match";
 import { STALE_AFTER_DAYS, daysBetween, isUnconfirmed, todayPacific, whenLabel } from "@/lib/payer-changes/view";
 
@@ -54,6 +55,53 @@ function ChangeRow({ match: { change: c, because, groupOnly }, subject, today }:
         </div>
       </details>
     </li>
+  );
+}
+
+const POLICY_CHIP: Record<PolicyStatus, { label: string; className: string }> = {
+  preferred: { label: "Preferred", className: "bg-ok-tint text-ok" },
+  "needs approval": { label: "Needs approval", className: "bg-accent-tint text-ink" },
+  "after other irons": { label: "After other irons", className: "bg-accent-tint text-ink" },
+  "brand and generic differ": { label: "Brand and generic differ", className: "bg-accent-tint text-ink" },
+  "not covered": { label: "Not medically necessary", className: "bg-accent-tint text-ink" },
+  unknown: { label: "Unknown", className: "bg-paper-sunken text-ink-muted" },
+};
+
+/** What each payer's own policy says today about one product. */
+function CurrentPolicyList({ product, rows }: { product: string; rows: PolicyRow[] }) {
+  return (
+    <section aria-label={`Current policies for ${product}`} className="mt-6">
+      <h4 className="text-sm font-semibold text-ink">Current policies: {product}</h4>
+      <p className="mt-1 max-w-3xl text-sm text-ink-muted">
+        What already applies, summarized by hand from each payer&apos;s own document{ivIronPolicies.reviewed ? "" : "; not yet reviewed by a pharmacist"}. It does not update itself: open the source before acting.
+      </p>
+      <ul className="mt-3 overflow-hidden rounded-xl border border-rule-strong bg-surface">
+        {rows.map((r) => (
+          <li key={r.payer} className="grid gap-x-4 gap-y-1.5 border-t hairline px-4 py-3 text-sm first:border-t-0 sm:grid-cols-[12rem_minmax(0,1fr)]">
+            <div className="min-w-0">
+              <p className="font-semibold text-ink">{r.payer}</p>
+              <p className="text-xs text-ink-muted">{r.plans}</p>
+            </div>
+            <div className="min-w-0 break-words">
+              <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${POLICY_CHIP[r.status].className}`}>{POLICY_CHIP[r.status].label}</span>
+              <p className="mt-1 text-ink">{r.rule}</p>
+              <p className="mt-1 text-xs text-ink-muted">
+                {r.source ? (
+                  <>
+                    <a href={r.source.link.url} rel="noopener noreferrer" className="text-brand underline">
+                      {r.source.document}
+                    </a>
+                    {r.source.effective ? `, ${r.source.effective}` : ""}.{" "}
+                  </>
+                ) : null}
+                Checked {formatDate(r.checked)}.
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 max-w-3xl text-xs text-ink-muted">{ivIronPolicies.notChecked}</p>
+    </section>
   );
 }
 
@@ -135,6 +183,10 @@ export async function DrugPayerChanges({
           </NoData>
         )}
       </div>
+
+      {currentPolicies(ivIronPolicies, drugs).map((p) => (
+        <CurrentPolicyList key={p.product} product={p.product} rows={p.rows} />
+      ))}
 
       {columns.length ? (
         <details className="group mt-3 rounded-xl border border-rule-strong bg-surface">

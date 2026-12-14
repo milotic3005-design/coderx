@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import biosimilars from "../../data/preferred-biosimilars.json";
+import ivIron from "../../data/iv-iron-policies.json";
 import data from "../../data/payer-changes.json";
 import { BENCHMARK_COOKIE, benchmarkToken } from "../../src/lib/benchmark-access";
 
@@ -89,6 +90,21 @@ test.describe("Payer changes on drug and code pages", () => {
     await unlock(page, baseURL, CODE);
     const texts = await rows(page, "J0897").allInnerTexts();
     for (const c of named) expect(texts.some((t) => t.includes(c.payer) && t.includes(c.new))).toBe(true);
+  });
+
+  test("an IV iron code lists each payer's current policy once unlocked, and nothing of it before", async ({ page, baseURL }) => {
+    const path = "/hcpcs/J1437";
+    await page.goto(path, { waitUntil: "networkidle" });
+    test.skip(!(await lockForm(page).count()), "This database has no drug for J1437.");
+    const html = await page.content();
+    for (const p of ivIron.payers) expect(html).not.toContain(p.rules.monoferric.rule);
+    await unlock(page, baseURL, path);
+    const policies = section(page).getByRole("region", { name: "Current policies for Monoferric (ferric derisomaltose)" });
+    await expect(policies.getByRole("listitem")).toHaveCount(ivIron.payers.length);
+    await expect(policies.getByRole("listitem").filter({ hasText: "Regence" })).toContainText("No public policy found");
+    // A drug that is not an IV iron has no such list.
+    await unlock(page, baseURL, DRUG);
+    await expect(section(page).getByRole("heading", { name: /^Current policies/ })).toHaveCount(0);
   });
 
   test("says so when the alert names no change, without calling that proof", async ({ page, baseURL }) => {

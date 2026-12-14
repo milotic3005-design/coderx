@@ -1,0 +1,319 @@
+{
+  "reviewed": false,
+  "payers": [
+    {
+      "payer": "Premera",
+      "plans": "Premera Blue Cross and Premera HMO",
+      "checked": "2026-12-14",
+      "source": {
+        "document": "Intravenous Iron Replacement Products, 5.01.630",
+        "effective": "June 1, 2026 (revised July 1, 2026)",
+        "link": {
+          "label": "Intravenous Iron Replacement Products, 5.01.630",
+          "url": "https://www.premera.com/medicalpolicies/5.01.630.pdf"
+        }
+      },
+      "rules": {
+        "injectafer": {
+          "status": "after other irons",
+          "rule": "Second line. Needs one of: age 1 or older with oral iron not tolerated or not enough after 3 months (waived in pregnancy or when oral iron cannot be absorbed); adult with CKD not on dialysis; adult with NYHA class II or III heart failure and the same oral iron history. Also needs an intolerance or not enough response to at least 1 first-line iron: Ferrlecit, generic sodium ferric gluconate, INFeD or Venofer. First approval lasts up to 3 months, renewals up to 6."
+        },
+        "monoferric": {
+          "status": "after other irons",
+          "rule": "Second line, adults only. Needs oral iron not tolerated or not enough after 3 months (waived in pregnancy or when oral iron cannot be absorbed), or CKD not on dialysis. Also needs an intolerance or not enough response to at least 1 first-line iron: Ferrlecit, generic sodium ferric gluconate, INFeD or Venofer. First approval lasts up to 3 months, renewals up to 6."
+        },
+        "feraheme": {
+          "status": "after other irons",
+          "rule": "Second line, brand and generic, adults only. Needs oral iron not tolerated or not enough after 3 months (waived in pregnancy or when oral iron cannot be absorbed), or CKD. Also needs an intolerance or not enough response to at least 1 first-line iron: Ferrlecit, generic sodium ferric gluconate, INFeD or Venofer. First approval lasts up to 3 months, renewals up to 6."
+        },
+        "venofer": {
+          "status": "preferred",
+          "rule": "Venofer is first line: no prior approval needed. The policy does not name generic iron sucrose."
+        },
+        "ferrlecit": {
+          "status": "preferred",
+          "rule": "Brand and generic are first line: no prior approval needed."
+        },
+        "infed": {
+          "status": "preferred",
+          "rule": "First line: no prior approval needed."
+        }
+      }
+    },
+    {
+      "payer": "Regence",
+      "plans": "Commercial",
+      "checked": "2026-12-14",
+      "source": {
+        "document": "Regence medication policy updates",
+        "effective": "December 1, 2026 (last updated)",
+        "link": {
+          "label": "Regence medication policy updates",
+          "url": "https://www.regence.com/provider/library/policies-guidelines/medication-policy-updates"
+        }
+      },
+      "rules": {
+        "injectafer": {
+          "status": "unknown",
+          "rule": "No public policy found for any IV iron. Checked Regence's medication policy updates (through March 2027), its site-of-care policy (dru408) and its provider-administered specialty drug policy (dru764): none names one. A rule may still exist in the provider portal, so check there or call before giving it."
+        },
+        "monoferric": {
+          "status": "unknown",
+          "rule": "No public policy found for any IV iron. Checked Regence's medication policy updates (through March 2027), its site-of-care policy (dru408) and its provider-administered specialty drug policy (dru764): none names one. A rule may still exist in the provider portal, so check there or call before giving it."
+        },
+        "feraheme": {
+          "status": "unknown",
+          "rule": "No public policy found for any IV iron. Checked Regence's medication policy updates (through March 2027), its site-of-care policy (dru408) and its provider-administered specialty drug policy (dru764): none names one. A rule may still exist in the provider portal, so check there or call before giving it."
+        },
+        "venofer": {
+          "status": "unknown",
+          "rule": "No public policy found for any IV iron. Checked Regence's medication policy updates (through March 2027), its site-of-care policy (dru408) and its provider-administered specialty drug policy (dru764): none names one. A rule may still exist in the provider portal, so check there or call before giving it."
+        },
+        "ferrlecit": {
+          "status": "unknown",
+          "rule": "No public policy found for any IV iron. Checked Regence's medication policy updates (through March 2027), its site-of-care policy (dru408) and its provider-administered specialty drug policy (dru764): none names one. A rule may still exist in the provider portal, so check there or call before giving it."
+        },
+        "infed": {
+          "status": "unknown",
+          "rule": "No public policy found for any IV iron. Checked Regence's medication policy updates (through March 2027), its site-of-care policy (dru408) and its provider-administered specialty drug policy (dru764): none names one. A rule may still exist in the provider portal, so check there or call before giving it."
+        }
+      }
+    },
+    {
+      "payer": "Aetna",
+      "plans": "Commercial; Medicare has separate criteria",
+      "checked": "2026-12-14",
+      "source": {
+        "document": "Intravenous Iron Therapy, CPB 0575",
+        "effective": "July 1, 2026 (last review)",
+        "link": {
+          "label": "Intravenous Iron Therapy, CPB 0575",
+          "url": "https://www.aetna.com/cpb/medical/data/500_599/0575.html"
+        }
+      },
+      "rules": {
+        "injectafer": {
+          "status": "after other irons",
+          "rule": "Prior approval needed, and only after generic ferumoxytol, generic iron sucrose, generic sodium ferric gluconate and INFeD failed, were not tolerated or cannot be used, unless they lack the labeled use. Covered uses include oral iron that failed, was not tolerated or is not suitable; CKD not on dialysis; heart failure; cancer or chemotherapy anemia; before major abdominal surgery; restless legs. The policy does not name generic ferric carboxymaltose."
+        },
+        "monoferric": {
+          "status": "after other irons",
+          "rule": "Prior approval needed, and only after generic ferumoxytol, generic iron sucrose, generic sodium ferric gluconate and INFeD failed, were not tolerated or cannot be used, unless they lack the labeled use. Covered uses: oral iron that failed, was not tolerated or is not suitable; CKD not on dialysis; cancer or chemotherapy anemia."
+        },
+        "feraheme": {
+          "status": "brand and generic differ",
+          "rule": "Generic ferumoxytol: one of Aetna's lower-cost irons, so no other iron first, and not on its prior approval list. Brand Feraheme: prior approval, and only after the generic and Aetna's other lower-cost irons failed, were not tolerated or cannot be used."
+        },
+        "venofer": {
+          "status": "brand and generic differ",
+          "rule": "Both need prior approval. Generic iron sucrose: one of Aetna's lower-cost irons, so no other iron first. Brand Venofer: only after the generic and Aetna's other lower-cost irons failed, were not tolerated or cannot be used."
+        },
+        "ferrlecit": {
+          "status": "brand and generic differ",
+          "rule": "Both need prior approval. Generic sodium ferric gluconate: one of Aetna's lower-cost irons, so no other iron first. Brand Ferrlecit: only after the generic and Aetna's other lower-cost irons failed, were not tolerated or cannot be used."
+        },
+        "infed": {
+          "status": "preferred",
+          "rule": "One of Aetna's lower-cost irons, so no other iron first, and not on its prior approval list. Covered uses include oral iron that failed, was not tolerated or is not suitable; cancer or chemotherapy anemia; restless legs."
+        }
+      }
+    },
+    {
+      "payer": "Cigna",
+      "plans": "Employer plans, and Individual and Family Plans",
+      "checked": "2026-12-14",
+      "rules": {
+        "injectafer": {
+          "status": "needs approval",
+          "rule": "Brand and generic. CKD not on dialysis: adults, with a nephrologist or hematologist involved, after trying at least 1 of INFeD, sodium ferric gluconate or iron sucrose (not if under 2 years old or already mid-course). Heart failure: adults, with a cardiologist or hematologist involved. Other iron deficiency anemia: oral iron failed or was not tolerated, oral iron cannot be absorbed, the patient is on an ESA, or the anemia is from cancer or chemotherapy.",
+          "source": {
+            "document": "Iron Replacement, Ferric Carboxymaltose, IP0748",
+            "effective": "October 15, 2026",
+            "link": {
+              "label": "Iron Replacement, Ferric Carboxymaltose, IP0748",
+              "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0748_coveragepositioncriteria_injectafer.pdf"
+            }
+          }
+        },
+        "monoferric": {
+          "status": "needs approval",
+          "rule": "CKD not on dialysis: adults, with a nephrologist or hematologist involved, after trying at least 1 of INFeD, sodium ferric gluconate or iron sucrose (not if already mid-course). Other iron deficiency anemia: oral iron failed or was not tolerated, oral iron cannot be absorbed, the patient is on an ESA, or the anemia is from cancer or chemotherapy.",
+          "source": {
+            "document": "Iron Replacement, Monoferric, IP0749",
+            "effective": "October 15, 2026",
+            "link": {
+              "label": "Iron Replacement, Monoferric, IP0749",
+              "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0749_coveragepositioncriteria_monoferric.pdf"
+            }
+          }
+        },
+        "feraheme": {
+          "status": "needs approval",
+          "rule": "Brand and generic. CKD not on dialysis: adults, with a nephrologist or hematologist involved, after trying at least 1 of INFeD, sodium ferric gluconate or Venofer (not if already mid-course). CKD on dialysis: no step. Heart failure: adults, with a cardiologist or hematologist involved. Other iron deficiency anemia: oral iron failed or was not tolerated, oral iron cannot be absorbed, the patient is on an ESA, or the anemia is from cancer or chemotherapy.",
+          "source": {
+            "document": "Iron Replacement, Ferumoxytol, IP0750",
+            "effective": "April 1, 2026",
+            "link": {
+              "label": "Iron Replacement, Ferumoxytol, IP0750",
+              "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0750_coveragepositioncriteria_feraheme.pdf"
+            }
+          }
+        },
+        "venofer": {
+          "status": "unknown",
+          "rule": "No policy for iron sucrose in Cigna's policy index, which covers only Injectafer, Monoferric and Feraheme. Those policies name iron sucrose as one to try first in CKD not on dialysis. Whether it needs prior approval was not found.",
+          "source": {
+            "document": "Cigna coverage policy index (pharmacy, A to Z)",
+            "effective": "",
+            "link": {
+              "label": "Cigna coverage policy index (pharmacy, A to Z)",
+              "url": "https://connections.cigna.com/chcp/resourceLibrary/coveragePolicies/pharmacy_a-z"
+            }
+          }
+        },
+        "ferrlecit": {
+          "status": "unknown",
+          "rule": "No policy for sodium ferric gluconate in Cigna's policy index, which covers only Injectafer, Monoferric and Feraheme. Those policies name sodium ferric gluconate as one to try first in CKD not on dialysis. Whether it needs prior approval was not found.",
+          "source": {
+            "document": "Cigna coverage policy index (pharmacy, A to Z)",
+            "effective": "",
+            "link": {
+              "label": "Cigna coverage policy index (pharmacy, A to Z)",
+              "url": "https://connections.cigna.com/chcp/resourceLibrary/coveragePolicies/pharmacy_a-z"
+            }
+          }
+        },
+        "infed": {
+          "status": "unknown",
+          "rule": "No policy for INFeD in Cigna's policy index, which covers only Injectafer, Monoferric and Feraheme. Those policies name INFeD as one to try first in CKD not on dialysis. Whether it needs prior approval was not found.",
+          "source": {
+            "document": "Cigna coverage policy index (pharmacy, A to Z)",
+            "effective": "",
+            "link": {
+              "label": "Cigna coverage policy index (pharmacy, A to Z)",
+              "url": "https://connections.cigna.com/chcp/resourceLibrary/coveragePolicies/pharmacy_a-z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "payer": "UnitedHealthcare (Commercial)",
+      "plans": "Commercial and Individual Exchange",
+      "checked": "2026-12-14",
+      "source": {
+        "document": "Intravenous Iron Replacement Therapy, 2026D0088S",
+        "effective": "December 1, 2026",
+        "link": {
+          "label": "Intravenous Iron Replacement Therapy, 2026D0088S",
+          "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/iv-iron-replacement-therapy.pdf"
+        }
+      },
+      "rules": {
+        "injectafer": {
+          "status": "after other irons",
+          "rule": "After lab-proven failure of at least 2 of Feraheme, Ferrlecit, Infed and Venofer, or a reason none of the 4 can be used. Iron deficiency anemia also needs records and, unless on dialysis, oral iron that failed or cannot be used. Heart failure has its own lab limits. Approved for up to 12 months."
+        },
+        "monoferric": {
+          "status": "not covered",
+          "rule": "Considered not medically necessary for any use in the policy. The policy marks this as applying to Medical Necessity plans, so check the member's plan type."
+        },
+        "feraheme": {
+          "status": "preferred",
+          "rule": "One of UnitedHealthcare's preferred IV irons: this policy sets no criteria for it. It does not say whether prior approval is needed."
+        },
+        "venofer": {
+          "status": "preferred",
+          "rule": "One of UnitedHealthcare's preferred IV irons: this policy sets no criteria for it. It does not say whether prior approval is needed."
+        },
+        "ferrlecit": {
+          "status": "preferred",
+          "rule": "One of UnitedHealthcare's preferred IV irons: this policy sets no criteria for it. It does not say whether prior approval is needed."
+        },
+        "infed": {
+          "status": "preferred",
+          "rule": "One of UnitedHealthcare's preferred IV irons: this policy sets no criteria for it. It does not say whether prior approval is needed."
+        }
+      }
+    },
+    {
+      "payer": "UnitedHealthcare (Community Plan)",
+      "plans": "Medicaid; Washington is not among the states this policy leaves out",
+      "checked": "2026-12-14",
+      "source": {
+        "document": "Intravenous Iron Replacement Therapy, CS2026D0088R",
+        "effective": "December 1, 2026",
+        "link": {
+          "label": "Intravenous Iron Replacement Therapy, CS2026D0088R",
+          "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/medicaid-comm-plan/iv-iron-replacement-therapy-cs.pdf"
+        }
+      },
+      "rules": {
+        "injectafer": {
+          "status": "after other irons",
+          "rule": "After lab-proven failure of at least 2 of Ferrlecit, Infed and Venofer, or a reason none of the 3 can be used. Iron deficiency anemia also needs records and, unless on dialysis, oral iron that failed or cannot be used. Heart failure has its own lab limits. The state's Apple Health list (next row) asks for no prior approval when a clinic gives it, and this policy says state requirements win: confirm with the plan which it applies."
+        },
+        "monoferric": {
+          "status": "after other irons",
+          "rule": "After lab-proven failure of at least 2 of Ferrlecit, Infed and Venofer, or a reason none of the 3 can be used. Also needs records of iron deficiency anemia and, unless on dialysis, oral iron that failed or cannot be used. The state's Apple Health list (next row) asks for no prior approval when a clinic gives it, and this policy says state requirements win: confirm with the plan which it applies."
+        },
+        "feraheme": {
+          "status": "after other irons",
+          "rule": "After lab-proven failure of at least 2 of Ferrlecit, Infed and Venofer, or a reason none of the 3 can be used. Also needs records of iron deficiency anemia and, unless on dialysis, oral iron that failed or cannot be used. The state's Apple Health list (next row) asks for no prior approval when a clinic gives it, and this policy says state requirements win: confirm with the plan which it applies."
+        },
+        "venofer": {
+          "status": "preferred",
+          "rule": "One of UnitedHealthcare's preferred IV irons: this policy sets no criteria for it. It does not say whether prior approval is needed."
+        },
+        "ferrlecit": {
+          "status": "preferred",
+          "rule": "One of UnitedHealthcare's preferred IV irons: this policy sets no criteria for it. It does not say whether prior approval is needed."
+        },
+        "infed": {
+          "status": "preferred",
+          "rule": "One of UnitedHealthcare's preferred IV irons: this policy sets no criteria for it. It does not say whether prior approval is needed."
+        }
+      }
+    },
+    {
+      "payer": "Apple Health",
+      "plans": "Washington Medicaid, fee-for-service and managed care",
+      "checked": "2026-12-14",
+      "source": {
+        "document": "Apple Health Preferred Drug List",
+        "effective": "December 12 to 18, 2026 (replaced weekly)",
+        "link": {
+          "label": "Apple Health Preferred Drug List",
+          "url": "https://www.hca.wa.gov/assets/billers-and-providers/apple-health-preferred-drug-list.xlsx"
+        }
+      },
+      "rules": {
+        "injectafer": {
+          "status": "preferred",
+          "rule": "Given and billed by a clinic (medical benefit): preferred, no prior approval. Filled by a pharmacy (pharmacy benefit): prior approval needed; brand Injectafer is non-preferred, generic ferric carboxymaltose is preferred."
+        },
+        "monoferric": {
+          "status": "preferred",
+          "rule": "Given and billed by a clinic (medical benefit): preferred, no prior approval. Filled by a pharmacy (pharmacy benefit): prior approval needed."
+        },
+        "feraheme": {
+          "status": "preferred",
+          "rule": "Given and billed by a clinic (medical benefit): preferred, no prior approval. Filled by a pharmacy (pharmacy benefit): prior approval needed."
+        },
+        "venofer": {
+          "status": "preferred",
+          "rule": "Given and billed by a clinic (medical benefit): preferred, no prior approval. Filled by a pharmacy (pharmacy benefit): prior approval needed."
+        },
+        "ferrlecit": {
+          "status": "preferred",
+          "rule": "Given and billed by a clinic (medical benefit): preferred, no prior approval. Filled by a pharmacy (pharmacy benefit): prior approval needed."
+        },
+        "infed": {
+          "status": "preferred",
+          "rule": "Given and billed by a clinic (medical benefit): preferred, no prior approval. Filled by a pharmacy (pharmacy benefit): prior approval needed."
+        }
+      }
+    }
+  ],
+  "notChecked": "Not checked yet: Kaiser Permanente, Molina, Community Health Plan of Washington, Coordinated Care, Wellpoint, LifeWise, Asuris, Uniform Medical Plan and Medicare Advantage plans."
+}

@@ -153,12 +153,13 @@ Log: `~/Library/Logs/coderx-soc-policies-refresh.log`.
 
 ## Payer policy and formulary changes (twice monthly, by pull request)
 
-`/tools/payer-changes` (behind the same password as the site-of-care check) shows two files in the repository, read when the site is built:
+`/tools/payer-changes` (behind the same password as the site-of-care check) shows files in the repository, read when the site is built:
 
 - `data/payer-changes.json`: the change rows, source conflicts and source log of the newest **WA Infusion Coverage Alert** email. The alert's director summary and revenue notes are left out.
 - `data/preferred-biosimilars.json`: preferred trastuzumab, bevacizumab and denosumab products by payer, copied by hand from the "Preferred biosimilar map by payer" doc. Edit it when a payer's list changes; the alert import does not touch it.
+- `data/iv-iron-policies.json`: what each payer's policy says today about each IV iron, written by hand from the payer's own document. It appears only on the pages of those drugs and their codes. Nothing updates it: when a document changes, edit the rule and its `checked` date. Set `reviewed` to true once a pharmacist has checked the wording.
 
-The page is password protected, but anyone who can read the repository can read these two files.
+The page is password protected, but anyone who can read the repository can read these files.
 
 **On drug and code pages.** The Coverage and policy section of `/drugs/[slug]` and of drug codes on `/hcpcs/[code]` shows the rows that name that drug, behind the same password. The alert has no drug identifiers, so `src/lib/payer-changes/match.ts` matches by words: the brand, the ingredient, the HCPCS code, or a drug group (IV iron, G-CSFs, FcRn blockers, ophthalmic VEGF drugs, antibiotics, antifungals). Each row says which words matched, and a row that names only a group asks the reader to check that it covers the drug. Group members come from FDA's drug classes where those fit and are otherwise listed by hand in `GROUPS`: add a new product, or a group a later alert names, there. Rows that name no drug or group (340B rates, payment for all drugs) appear only on `/tools/payer-changes`.
 

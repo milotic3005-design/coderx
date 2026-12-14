@@ -10,7 +10,7 @@ export const CHANGE_STATUSES = ["NEW", "REPEAT", "UNVERIFIED", "NOT RE-CHECKED"]
 /** How fully the alert checked a payer's pages in that run. */
 export const SOURCE_STATUSES = ["CHECKED", "PARTLY", "NOT CHECKED"] as const;
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD");
+export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD");
 const text = z.string().trim().min(1);
 
 export const linkSchema = z.object({ label: text, url: z.url({ protocol: /^https?$/ }) });
