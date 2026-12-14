@@ -22,6 +22,21 @@ test.describe("record pages: at-a-glance strip and sticky bar", () => {
     await expect(glance).toContainText("J9312");
     await expect(glance).toContainText("$720.94");
   });
+
+  // Aranesp is billed with two codes, which once printed over the billing unit beside them on a phone.
+  for (const path of ["/drugs/aranesp-darbepoetin-alfa", "/hcpcs/J9312", "/ndc/50242-0051-21"]) {
+    test(`${path} keeps every key number inside its own box`, async ({ page }) => {
+      await page.goto(path, { waitUntil: "networkidle" });
+      for (const width of [320, 375, 768, 1024]) {
+        await page.setViewportSize({ width, height: 800 });
+        const spilling = await page
+          .getByRole("region", { name: "At a glance" })
+          .locator("dd")
+          .evaluateAll((cells) => cells.filter((c) => c.scrollWidth > c.clientWidth).map((c) => c.textContent));
+        expect(spilling, `at ${width}px`).toEqual([]);
+      }
+    });
+  }
 });
 
 test.describe("command palette", () => {

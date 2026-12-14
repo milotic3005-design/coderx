@@ -30,7 +30,7 @@ export function GlanceStrip({ id = "at-a-glance", items, actions = [] }: { id?: 
             className={`min-w-0 hairline p-4 sm:p-5 ${i % 2 === 1 ? "border-l" : ""} ${i >= 2 ? "border-t lg:border-t-0" : ""} ${i > 0 ? "lg:border-l" : ""} ${items.length % 2 === 1 && i === items.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}
           >
             <dt className="text-[0.7rem] font-semibold tracking-wider text-ink-faint uppercase">{it.label}</dt>
-            <dd className={`mt-1 font-display text-xl leading-tight font-semibold break-words sm:text-2xl [&_.code-chip]:whitespace-nowrap ${it.tone === "attention" ? "text-accent" : "text-ink"}`}>{it.value}</dd>
+            <dd className={`mt-1 font-display text-xl leading-tight font-semibold break-words sm:text-2xl ${it.tone === "attention" ? "text-accent" : "text-ink"}`}>{it.value}</dd>
             {it.hint ? <dd className="mt-1 text-xs text-ink-muted">{it.hint}</dd> : null}
           </div>
         ))}
