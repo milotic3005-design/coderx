@@ -94,7 +94,7 @@ export default async function IntakePage({ searchParams }: { searchParams: SP })
     );
   }
 
-  const latest = d.payments[0] && d.payments[0].period === d.latestPaymentPeriod ? d.payments[0] : null;
+  const latest = d.payment?.period === d.latestPaymentPeriod ? d.payment : null;
   const ndcs = d.crosswalk
     .filter((x) => x.isCurrent && x.ndc11)
     .map((x) => {

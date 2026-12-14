@@ -24,8 +24,9 @@ export const FALLBACK_DAYS = 31;
 
 function cached<A extends unknown[], R>(fn: (...args: A) => Promise<R>, key: string): (...args: A) => Promise<R> {
   if (!process.env.NEXT_RUNTIME || process.env.CODERX_DISABLE_DATA_CACHE === "1") return fn;
-  // The day is part of the cache key so active/terminated status turns over at midnight.
-  const store = unstable_cache((_day: string, ...args: A) => fn(...args), [`coderx:${key}:v4`], { tags: [DATA_TAG], revalidate: SIX_HOURS });
+  // The day is part of the cache key so active/terminated status, and the quarter in effect, turn over at midnight.
+  // v5: earlier copies name a posted quarter as current before it starts.
+  const store = unstable_cache((_day: string, ...args: A) => fn(...args), [`coderx:${key}:v5`], { tags: [DATA_TAG], revalidate: SIX_HOURS });
   return (...args: A) => readThrough(store, args, key);
 }
 

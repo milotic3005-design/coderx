@@ -89,7 +89,30 @@ async function paymentHistory(db: Database, codes: string[], releases: Map<numbe
   return out;
 }
 
-/** Published MUE values for the newest current quarter of each MUE table. */
+const started = (period: string, latestPeriod: string | null) => latestPeriod !== null && period <= latestPeriod;
+
+/**
+ * Splits a code's history (newest first) at the quarter in effect: `payment` is the newest limit that
+ * has started, `upcomingPayment` the next quarter's when CMS has already posted it.
+ */
+function paymentNow(payments: PaymentPeriod[], latestPeriod: string | null) {
+  return {
+    payment: payments.find((p) => started(p.period, latestPeriod)) ?? null,
+    upcomingPayment: payments.filter((p) => !started(p.period, latestPeriod)).at(-1) ?? null,
+  };
+}
+
+/** Links are stored at import time from the newest crosswalk, so read them again for the quarter in effect. */
+function linkNow(link: typeof t.codeRelationships.$inferSelect | undefined, latestPeriod: string | null) {
+  const periods = (link?.evidence as { periods?: string[] } | null | undefined)?.periods;
+  if (!link || !periods?.length || !latestPeriod) return { relationship: link ?? null, isUpcoming: false };
+  return { relationship: { ...link, isCurrent: periods.includes(latestPeriod) }, isUpcoming: !periods.some((p) => started(p, latestPeriod)) };
+}
+
+/** The date a code CMS has announced can first be used; null once it has arrived. */
+const startsOn = (addedDate: string | null) => (addedDate && addedDate > today() ? addedDate : null);
+
+/** Published MUE values for the quarter in effect of each MUE table. */
 export async function mueFor(db: Database, codes: string[], latest: Map<string, ReleaseRow>): Promise<Map<string, MueEntry[]>> {
   const out = new Map<string, MueEntry[]>();
   const releaseIds = (Object.keys(MUE_SOURCES) as MueSourceKey[]).map((k) => latest.get(k)?.id).filter((id): id is number => typeof id === "number");
@@ -157,6 +180,8 @@ export interface CrosswalkEntry {
   periods: string[];
   latestPeriod: string;
   isCurrent: boolean;
+  /** Only in a crosswalk CMS has posted but that has not started. */
+  isUpcoming: boolean;
   releaseId: number;
   fda: { listingStatus: string; packageDescription: string | null; drugSlug: string | null; drugName: string | null; marketingEnd: string | null } | null;
   /** CMS Medicaid Drug Rebate Program product data for this NDC, when present. */
@@ -198,7 +223,9 @@ async function crosswalkEntries(db: Database, where: { codes?: string[]; ndc11s?
   const medicaid = await medicaidFor(db, ndcs);
   return [...groups.values()]
     .map((list) => {
-      const ordered = [...list].sort((a, b) => b.period.localeCompare(a.period));
+      const all = [...list].sort((a, b) => b.period.localeCompare(a.period));
+      const inEffect = all.filter((x) => started(x.period, latestPeriod));
+      const ordered = inEffect.length ? inEffect : all;
       const latest = ordered[0];
       const fda = latest.ndc11 ? fdaByNdc.get(latest.ndc11) : undefined;
       return {
@@ -218,6 +245,7 @@ async function crosswalkEntries(db: Database, where: { codes?: string[]; ndc11s?
         periods: [...new Set(ordered.map((x) => x.period))].sort(),
         latestPeriod: latest.period,
         isCurrent: latest.period === latestPeriod,
+        isUpcoming: !inEffect.length,
         releaseId: latest.sourceReleaseId,
         fda: fda
           ? { listingStatus: fda.listingStatus, packageDescription: fda.description, drugSlug: fda.drugSlug, drugName: fda.drugName, marketingEnd: fda.marketingEnd }
@@ -225,7 +253,7 @@ async function crosswalkEntries(db: Database, where: { codes?: string[]; ndc11s?
         medicaid: latest.ndc11 ? (medicaid.get(latest.ndc11) ?? null) : null,
       };
     })
-    .sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent) || (a.labelerName ?? "").localeCompare(b.labelerName ?? "") || a.ndcFormatted.localeCompare(b.ndcFormatted));
+    .sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent) || Number(b.isUpcoming) - Number(a.isUpcoming) || (a.labelerName ?? "").localeCompare(b.labelerName ?? "") || a.ndcFormatted.localeCompare(b.ndcFormatted));
 }
 
 export interface BillingUnitInfo {
@@ -236,8 +264,7 @@ export interface BillingUnitInfo {
   period: string | null;
 }
 
-function billingUnit(code: { longDescription: string; isDrug: boolean }, payments: PaymentPeriod[] | undefined): BillingUnitInfo {
-  const latest = payments?.[0];
+function billingUnit(code: { longDescription: string; isDrug: boolean }, latest: PaymentPeriod | null): BillingUnitInfo {
   if (latest?.dosageDescriptor) {
     return { text: latest.dosageDescriptor, parsed: parseCmsDosage(latest.dosageDescriptor), source: "cms_payment_limits", period: latest.period };
   }
@@ -250,7 +277,7 @@ function billingUnit(code: { longDescription: string; isDrug: boolean }, payment
 /* HCPCS                                                               */
 /* ------------------------------------------------------------------ */
 
-/** Current OPPS Addendum B row (newest quarter) for each code. */
+/** OPPS Addendum B row for each code in the quarter in effect. */
 export async function oppsFor(db: Database, codes: string[], latest: Map<string, ReleaseRow>) {
   const rel = latest.get("cms_opps_addendum_b");
   if (!rel || !codes.length) return new Map<string, typeof t.oppsRates.$inferSelect>();
@@ -431,10 +458,14 @@ export async function getHcpcsDetail(code: string, dbArg?: Database) {
           .orderBy(asc(t.drugs.displayName))
       : [];
   const codePayments = payments.get(code) ?? [];
+  const latestPaymentPeriod = latest.get("cms_payment_limits")?.periodLabel ?? null;
+  const { payment, upcomingPayment } = paymentNow(codePayments, latestPaymentPeriod);
+  const shownPayment = payment ?? upcomingPayment;
+  const paymentRelease = shownPayment ? byId.get(shownPayment.releaseId)! : null;
   const provenance: Provenance[] = [];
   const hcpcsRelease = byId.get(row.sourceReleaseId);
   if (hcpcsRelease) provenance.push(toProvenance(hcpcsRelease));
-  if (codePayments[0]) provenance.push(toProvenance(byId.get(codePayments[0].releaseId)!));
+  if (paymentRelease) provenance.push(toProvenance(paymentRelease));
   const xwRelease = latest.get("cms_ndc_hcpcs");
   if (crosswalk.length && xwRelease) provenance.push(toProvenance(xwRelease));
   const mueProvenance = mueReleases(latest).filter((p) => codeMue.some((m) => m.releaseId === p.releaseId));
@@ -446,11 +477,16 @@ export async function getHcpcsDetail(code: string, dbArg?: Database) {
     mueReleases: mueReleases(latest),
     family: familyOf(code) ?? null,
     isActive: isCodeActive(row.terminationDate, today()),
+    startsOn: startsOn(row.addedDate),
     history,
+    /** Every quarter imported, newest first, including one that has not started. */
     payments: codePayments,
-    latestPaymentPeriod: latest.get("cms_payment_limits")?.periodLabel ?? null,
-    notPayable: notPayable.map((n) => n.np),
-    billingUnit: billingUnit(row, codePayments),
+    payment,
+    upcomingPayment,
+    latestPaymentPeriod,
+    // The quarter in effect first, then older ones, then one that has not started.
+    notPayable: notPayable.map((n) => n.np).sort((a, b) => Number(started(b.period, latestPaymentPeriod)) - Number(started(a.period, latestPaymentPeriod))),
+    billingUnit: billingUnit(row, shownPayment),
     crosswalk,
     latestCrosswalkPeriod: latestCrosswalk,
     crossReferences: crossRefs.map((r) => {
@@ -458,7 +494,9 @@ export async function getHcpcsDetail(code: string, dbArg?: Database) {
       const info = relatedRows.find((x) => x.code === other);
       return { direction: r.hcpcsCode === code ? ("to" as const) : ("from" as const), code: other, description: info?.longDescription ?? null, terminationDate: info?.terminationDate ?? null, inFile: !!info };
     }),
-    linkedDrugs: linkedDrugs.map((d) => ({ ...d, isActive: d.isListed && (!d.activeUntil || d.activeUntil >= today()) })),
+    linkedDrugs: linkedDrugs
+      .map((d) => ({ ...d, relationship: linkNow(d.relationship, latestCrosswalk).relationship!, isActive: d.isListed && (!d.activeUntil || d.activeUntil >= today()) }))
+      .sort((a, b) => Number(b.relationship.isCurrent) - Number(a.relationship.isCurrent)),
     relatedBiologics: relatedBiologics
       .filter((d) => !linkedIds.includes(d.id))
       .map((d) => ({ ...d, relation: refIds.includes(d.id) ? ("reference" as const) : ("biosimilar" as const) })),
@@ -467,7 +505,7 @@ export async function getHcpcsDetail(code: string, dbArg?: Database) {
     appleHealthDrugFees: appleHealth.rows,
     releases: {
       hcpcs: hcpcsRelease ? toProvenance(hcpcsRelease) : null,
-      payment: codePayments[0] ? toProvenance(byId.get(codePayments[0].releaseId)!) : null,
+      payment: paymentRelease ? toProvenance(paymentRelease) : null,
       crosswalk: xwRelease ? toProvenance(xwRelease) : null,
       opps: latest.get("cms_opps_addendum_b") ? toProvenance(latest.get("cms_opps_addendum_b")!) : null,
       appleHealthDrugs: appleHealth.release ? toProvenance(appleHealth.release) : null,
@@ -565,6 +603,7 @@ export async function getDrugDetail(slug: string, dbArg?: Database) {
   const xwRelease = latest.get("cms_ndc_hcpcs");
   if (crosswalk.length && xwRelease) provenance.push(toProvenance(xwRelease));
   const payRelease = latest.get("cms_payment_limits");
+  const latestPaymentPeriod = payRelease?.periodLabel ?? null;
   if ([...payments.values()].some((p) => p.length) && payRelease) provenance.push(toProvenance(payRelease));
   const hcpcsRelease = latest.get("cms_hcpcs");
   if ((codeRows.length || (perDiem.matches.length && perDiemRows.size)) && hcpcsRelease) provenance.push(toProvenance(hcpcsRelease));
@@ -597,16 +636,19 @@ export async function getDrugDetail(slug: string, dbArg?: Database) {
       .map((c) => {
         const rel = relationships.find((r) => r.kind === "DRUG_HCPCS" && r.hcpcsCode === c.code);
         const pay = payments.get(c.code) ?? [];
+        const now = paymentNow(pay, latestPaymentPeriod);
         return {
           ...c,
           family: familyOf(c.code) ?? null,
           isActive: isCodeActive(c.terminationDate, today()),
-          relationship: rel ?? null,
+          startsOn: startsOn(c.addedDate),
+          ...linkNow(rel, latestCrosswalk),
           payments: pay,
-          billingUnit: billingUnit(c, pay),
+          ...now,
+          billingUnit: billingUnit(c, now.payment ?? now.upcomingPayment),
         };
       })
-      .sort((a, b) => Number(b.relationship?.isCurrent ?? false) - Number(a.relationship?.isCurrent ?? false) || a.code.localeCompare(b.code)),
+      .sort((a, b) => Number(b.relationship?.isCurrent ?? false) - Number(a.relationship?.isCurrent ?? false) || Number(b.isUpcoming) - Number(a.isUpcoming) || a.code.localeCompare(b.code)),
     perDiem: {
       ...perDiem,
       matches: perDiem.matches.map((m) => ({
@@ -619,7 +661,7 @@ export async function getDrugDetail(slug: string, dbArg?: Database) {
             isActive: row ? isCodeActive(row.terminationDate, today()) : null,
             coverageCode: row?.coverageCode ?? null,
             pricingIndicators: row?.pricingIndicators ?? [],
-            payment: payments.get(c.code)?.[0] ?? null,
+            payment: paymentNow(payments.get(c.code) ?? [], latestPaymentPeriod).payment,
           };
         }),
       })),
@@ -648,7 +690,7 @@ export async function getDrugDetail(slug: string, dbArg?: Database) {
     nocRelationship: relationships.find((r) => r.kind === "DRUG_NOC") ?? null,
     biosimilarRelationship: relationships.find((r) => r.kind === "BIOSIMILAR_REFERENCE") ?? null,
     latestCrosswalkPeriod: latestCrosswalk,
-    latestPaymentPeriod: payRelease?.periodLabel ?? null,
+    latestPaymentPeriod,
     releases: {
       fda: fdaRelease ? toProvenance(fdaRelease) : null,
       fdaExcluded: excludedRelease ? toProvenance(excludedRelease) : null,
@@ -710,10 +752,12 @@ export async function getNdcDetail(ndc11: string, dbArg?: Database) {
     crosswalk,
     codes: codeRows.map((c) => {
       const pay = payments.get(c.code) ?? [];
+      const now = paymentNow(pay, payRelease?.periodLabel ?? null);
       const xw = crosswalk.find((x) => x.hcpcsCode === c.code && x.isCurrent) ?? crosswalk.find((x) => x.hcpcsCode === c.code);
-      return { ...c, family: familyOf(c.code) ?? null, isActive: isCodeActive(c.terminationDate, today()), payments: pay, billingUnit: billingUnit(c, pay), crosswalk: xw ?? null };
+      return { ...c, family: familyOf(c.code) ?? null, isActive: isCodeActive(c.terminationDate, today()), payments: pay, ...now, billingUnit: billingUnit(c, now.payment ?? now.upcomingPayment), crosswalk: xw ?? null };
     }),
     latestCrosswalkPeriod: latestCrosswalk,
+    latestPaymentPeriod: payRelease?.periodLabel ?? null,
     medicaid,
     medicaidPeriod: mdrpRelease?.periodLabel ?? null,
     releases: {
@@ -758,9 +802,10 @@ export async function getManufacturerDetail(idOrSlug: string, dbArg?: Database) 
     .from(t.drugs)
     .where(sql`${m.id} = ANY(${t.drugs.manufacturerIds})`)
     .orderBy(asc(t.drugs.displayName));
-  const { latest } = await loadReleases(db);
+  const { latest, upcoming } = await loadReleases(db);
   const fdaRelease = latest.get("fda_ndc");
-  const xwRelease = latest.get("cms_ndc_hcpcs");
+  // A manufacturer's code list is stored at import time from the newest crosswalk, started or not.
+  const xwRelease = upcoming.get("cms_ndc_hcpcs") ?? latest.get("cms_ndc_hcpcs");
   return {
     manufacturer: m,
     drugs: drugs.map((d) => ({ ...d, isActive: d.isListed && (!d.activeUntil || d.activeUntil >= today()) })),
@@ -887,10 +932,13 @@ export async function getHealth(dbArg?: Database) {
   const [row] = rowsOf<{ now: string; codes: number; drugs: number; releases: number }>(
     await db.execute(sql`SELECT now()::text AS now, (SELECT count(*)::int FROM hcpcs_codes) AS codes, (SELECT count(*)::int FROM drugs) AS drugs, (SELECT count(*)::int FROM source_releases WHERE status = 'succeeded') AS releases`),
   );
-  const { latest } = await loadReleases(db);
+  const { latest, upcoming } = await loadReleases(db);
+  const summary = (releases: Map<string, ReleaseRow>) => Object.fromEntries([...releases].map(([k, r]) => [k, { period: r.periodLabel, importedAt: r.importedAt, releaseId: r.id }]));
   return {
     dbLatencyMs: Math.round(performance.now() - started),
     counts: { hcpcsCodes: row.codes, drugs: row.drugs, releases: row.releases },
-    latest: Object.fromEntries([...latest.entries()].map(([k, r]) => [k, { period: r.periodLabel, importedAt: r.importedAt, releaseId: r.id }])),
+    latest: summary(latest),
+    /** Imported files that have not taken effect yet. */
+    upcoming: summary(upcoming),
   };
 }

@@ -5,8 +5,10 @@ import { ProvenanceFooter } from "@/components/provenance";
 import { Watchlist, type WatchEvent } from "@/components/tools/watchlist";
 import { cachedQuarterlyChanges } from "@/lib/data/cached";
 import type { LimitChange } from "@/lib/data/tools";
+import { todayUs } from "@/lib/dates";
 import { formatDate, formatMoney, formatPeriod } from "@/lib/format";
 import { statusChangeEffect } from "@/lib/opps";
+import { quarterBounds } from "@/ingest/values";
 
 export const metadata: Metadata = {
   title: "What changed this quarter",
@@ -107,12 +109,13 @@ export default async function ChangesPage({ searchParams }: { searchParams: SP }
     ...(d.opps?.passThroughExpiring ?? []).map((c) => ({ code: c.code, text: "OPPS pass-through status expires this calendar year" })),
   ];
 
+  const start = quarterBounds(d.period).start;
   return (
     <>
       <PageHeader
         eyebrow={<Breadcrumbs items={[{ href: "/tools", label: "Tools" }, { label: "What changed this quarter" }]} />}
         title={`What changed in ${formatPeriod(d.period)}`}
-        subtitle={d.previous ? `Compared with ${formatPeriod(d.previous)}, using the current CMS release of each quarter (including CMS revisions).` : "No earlier quarter is imported to compare with."}
+        subtitle={`${start > todayUs() ? `Upcoming: these changes start ${formatDate(start)}. ` : ""}${d.previous ? `Compared with ${formatPeriod(d.previous)}, using the current CMS release of each quarter (including CMS revisions).` : "No earlier quarter is imported to compare with."}`}
       />
       <form action="/tools/changes" method="get" className="mb-8 flex flex-wrap items-end gap-2" aria-label="Choose a quarter">
         <label className="text-sm font-semibold text-ink">

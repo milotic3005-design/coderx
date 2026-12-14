@@ -347,7 +347,7 @@ export interface LimitChange {
 export async function quarterlyChanges(period: string | null, dbArg?: Database) {
   const db = dbArg ?? (await getDb());
   // Two round trips: the quarter lists, then every per-quarter query at once.
-  const [{ latest }, periodRows, xwPeriodRows, oppsPeriodRows] = await Promise.all([
+  const [{ byId }, periodRows, xwPeriodRows, oppsPeriodRows] = await Promise.all([
     loadReleases(db),
     db
       .selectDistinct({ period: t.paymentLimits.period })
@@ -450,7 +450,7 @@ export async function quarterlyChanges(period: string | null, dbArg?: Database) 
     : null;
 
   const provenance = (["cms_payment_limits", "cms_hcpcs", "cms_ndc_hcpcs", ...(opps ? (["cms_opps_addendum_b"] as const) : [])] as const)
-    .map((k) => latest.get(k))
+    .map((k) => [...byId.values()].find((r) => r.sourceKey === k && r.isCurrent && r.periodLabel === current))
     .filter((r): r is ReleaseRow => !!r)
     .map((r) => toProvenance(r));
   return {

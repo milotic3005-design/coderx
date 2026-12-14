@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActiveBadge, ClassBadge, DataStatusBadge, FamilyBadge, NocBadge } from "@/components/badges";
 import { RecordView } from "@/components/client-bits";
-import { BillingUnitCard, ClinicalReference, CodeHistoryTable, ExternalSourceLink, LimitationsList, PaymentHistoryTable, PerDiemCodes, PerDiemReimbursement } from "@/components/detail-blocks";
+import { BillingUnitCard, ClinicalReference, CodeHistoryTable, ExternalSourceLink, limitLabel, LimitationsList, PaymentHistoryTable, PerDiemCodes, PerDiemReimbursement, UpcomingLimit } from "@/components/detail-blocks";
 import { Breadcrumbs, Callout, Disclaimer, KeyValueGrid, NoData, PageHeader, Section, SectionNav, TableScroll, td, th } from "@/components/layout-bits";
 import { Icd10Groups } from "@/components/icd10-list";
 import { ProvenanceFooter } from "@/components/provenance";
@@ -48,10 +48,14 @@ export default async function DrugPage({ params, searchParams }: { params: Param
   const drug = d.drug;
   const manufacturers = [...new Map(d.products.filter((p) => p.manufacturerSlug).map((p) => [p.manufacturerSlug!, p.manufacturerName!])).entries()];
   const currentCodes = d.codes.filter((c) => c.relationship?.isCurrent);
-  const formerCodes = d.codes.filter((c) => !c.relationship?.isCurrent);
+  const upcomingCodes = d.codes.filter((c) => c.isUpcoming);
+  const formerCodes = d.codes.filter((c) => !c.relationship?.isCurrent && !c.isUpcoming);
+  const upcomingCodesText = upcomingCodes.length ? `CMS adds ${upcomingCodes.map((c) => c.code).join(", ")} in ${formatPeriod(upcomingCodes[0].relationship!.firstPeriod)}` : null;
   const excluded = d.packages.filter((k) => k.listingStatus === "excluded");
   const primaryCode = currentCodes.find((c) => c.isActive) ?? currentCodes[0] ?? null;
-  const primaryPay = primaryCode?.payments[0] && primaryCode.payments[0].period === d.latestPaymentPeriod ? primaryCode.payments[0] : null;
+  const primaryPay = primaryCode?.payment?.period === d.latestPaymentPeriod ? primaryCode.payment : null;
+  const nextPay = (primaryCode ?? upcomingCodes[0])?.upcomingPayment ?? null;
+  const nextPayText = nextPay ? `${limitLabel(nextPay)} starts ${formatDate(nextPay.effectiveStart)}` : null;
   const primaryLimit = primaryPay ? (primaryPay.paymentLimit !== null ? formatMoney(primaryPay.paymentLimit) : primaryPay.paymentLimitText) : null;
   const activePackages = d.packages.filter((k) => k.isActive).length;
   const labelUrl = dailyMedSearchUrl(d.packages[0]?.packageNdc ?? drug.genericName ?? drug.displayName);
@@ -59,7 +63,7 @@ export default async function DrugPage({ params, searchParams }: { params: Param
     {
       label: currentCodes.length > 1 ? "HCPCS codes" : "HCPCS code",
       value: currentCodes.length ? <span className="code-chip">{currentCodes.map((c) => c.code).join(", ")}</span> : "None",
-      hint: currentCodes.length ? "Via the CMS NDC crosswalk" : d.nocRelationship ? "Billed with a NOC code" : "No CMS crosswalk row",
+      hint: upcomingCodesText ? upcomingCodesText : currentCodes.length ? "Via the CMS NDC crosswalk" : d.nocRelationship ? "Billed with a NOC code" : "No CMS crosswalk row",
     },
     {
       label: "Billing unit",
@@ -69,7 +73,7 @@ export default async function DrugPage({ params, searchParams }: { params: Param
     {
       label: "Part B payment limit",
       value: primaryLimit ? <span className="code-chip">{primaryLimit}</span> : "None",
-      hint: primaryPay ? `${primaryCode!.code} · ${formatPeriod(primaryPay.period)}` : "No current limit",
+      hint: primaryPay ? `${primaryCode!.code} · ${formatPeriod(primaryPay.period)}${nextPayText ? ` · ${nextPayText}` : ""}` : (nextPayText ?? "No current limit"),
     },
     {
       label: "NDC packages",
@@ -226,14 +230,14 @@ export default async function DrugPage({ params, searchParams }: { params: Param
           >
             {d.codes.length ? (
               <ul className="space-y-3">
-                {[...currentCodes, ...formerCodes].map((c) => (
+                {[...currentCodes, ...upcomingCodes, ...formerCodes].map((c) => (
                   <li key={c.code} className="rounded-xl border hairline bg-surface p-4 sm:p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link href={`/hcpcs/${c.code}`} className="code-chip text-xl font-semibold text-brand hover:underline">
                         {c.code}
                       </Link>
                       <FamilyBadge code={c.code} />
-                      <ActiveBadge active={c.isActive} endDate={c.terminationDate} inactiveLabel={`Terminated ${formatDate(c.terminationDate)}`} />
+                      <ActiveBadge active={c.isActive && !c.startsOn} endDate={c.terminationDate} inactiveLabel={c.startsOn ? `Starts ${formatDate(c.startsOn)}` : `Terminated ${formatDate(c.terminationDate)}`} />
                       {c.isNoc ? <NocBadge /> : null}
                       <DataStatusBadge status="derived" />
                     </div>
@@ -245,7 +249,7 @@ export default async function DrugPage({ params, searchParams }: { params: Param
                           CMS quarters {formatPeriod(c.relationship.firstPeriod)} – {formatPeriod(c.relationship.lastPeriod)}
                         </span>
                       ) : null}
-                      {!c.relationship?.isCurrent ? <span className="ml-1 font-semibold text-accent">Not in the latest CMS crosswalk.</span> : null}
+                      {!c.relationship?.isCurrent ? <span className="ml-1 font-semibold text-accent">{c.isUpcoming ? `Upcoming: CMS links this drug to ${c.code} starting ${formatPeriod(c.relationship?.firstPeriod)}.` : "Not in the latest CMS crosswalk."}</span> : null}
                     </p>
                     {c.family ? <p className="mt-2 text-xs text-ink-muted">{c.family.context}</p> : null}
                   </li>
@@ -330,7 +334,7 @@ export default async function DrugPage({ params, searchParams }: { params: Param
                             ? k.crosswalk.map((x) => (
                                 <span key={`${x.hcpcsCode}-${x.ndcRaw}`} className={`block code-chip ${x.isCurrent ? "" : "text-ink-faint"}`}>
                                   {x.hcpcsCode ?? "NOC"} · {formatNumber(x.billUnitsPerPackage)} units
-                                  {x.isCurrent ? "" : ` (${formatPeriod(x.latestPeriod)})`}
+                                  {x.isCurrent ? "" : ` (${x.isUpcoming ? "starts " : ""}${formatPeriod(x.latestPeriod)})`}
                                 </span>
                               ))
                             : <span className="text-xs text-ink-faint">Not in CMS crosswalk</span>}
@@ -361,7 +365,7 @@ export default async function DrugPage({ params, searchParams }: { params: Param
           <Section id="billing-units" number="05" title="Billing units">
             {d.codes.length ? (
               <div className="space-y-3">
-                {currentCodes.length ? currentCodes.map((c) => <BillingUnitCard key={c.code} code={c.code} unit={c.billingUnit} paymentLimit={c.payments[0]?.period === d.latestPaymentPeriod ? c.payments[0]?.paymentLimit : null} period={c.payments[0]?.period} />) : formerCodes.map((c) => <BillingUnitCard key={c.code} code={c.code} unit={c.billingUnit} />)}
+                {currentCodes.length ? currentCodes.map((c) => <BillingUnitCard key={c.code} code={c.code} unit={c.billingUnit} paymentLimit={c.payment?.period === d.latestPaymentPeriod ? c.payment?.paymentLimit : null} period={c.payment?.period} />) : [...upcomingCodes, ...formerCodes].map((c) => <BillingUnitCard key={c.code} code={c.code} unit={c.billingUnit} />)}
                 <p className="text-sm text-ink-muted">Billable units per package for each NDC are listed in the NDC packages table above (CMS “BILLUNITSPKG”).</p>
               </div>
             ) : (
@@ -382,14 +386,14 @@ export default async function DrugPage({ params, searchParams }: { params: Param
                   .filter((c) => c.payments.length)
                   .map((c) => (
                     <div key={c.code}>
-                      <h3 className="mb-3 flex flex-wrap items-baseline gap-2 text-base font-semibold text-ink">
-                        <span className="code-chip text-brand">{c.code}</span>
-                        <span>
-                          {c.payments[0].paymentLimit !== null ? formatMoney(c.payments[0].paymentLimit) : c.payments[0].paymentLimitText} per {c.payments[0].dosageDescriptor ?? "unit"} ·{" "}
-                          {formatPeriod(c.payments[0].period)}
-                        </span>
-                      </h3>
-                      <PaymentHistoryTable payments={c.payments} caption={`Medicare Part B payment limits for ${c.code}`} />
+                      <div className="mb-3">
+                        <h3 className="flex flex-wrap items-baseline gap-2 text-base font-semibold text-ink">
+                          <span className="code-chip text-brand">{c.code}</span>
+                          <span>{c.payment ? `${limitLabel(c.payment)} per ${c.payment.dosageDescriptor ?? "unit"} · ${formatPeriod(c.payment.period)}` : "No limit in effect today"}</span>
+                        </h3>
+                        <UpcomingLimit now={c.payment?.period === d.latestPaymentPeriod ? c.payment : null} next={c.upcomingPayment} />
+                      </div>
+                      <PaymentHistoryTable payments={c.payments} caption={`Medicare Part B payment limits for ${c.code}`} latestPeriod={d.latestPaymentPeriod} />
                     </div>
                   ))}
               </div>

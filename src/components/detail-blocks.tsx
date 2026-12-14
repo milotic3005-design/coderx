@@ -39,7 +39,27 @@ export function Sparkline({ values, label }: { values: { period: string; value: 
   );
 }
 
-export function PaymentHistoryTable({ payments, caption }: { payments: PaymentPeriod[]; caption: string }) {
+/** Percent change between two published limits; null when either is not a number to compare. */
+const limitChange = (after: PaymentPeriod, before: PaymentPeriod | null | undefined) =>
+  before && after.paymentLimit !== null && before.paymentLimit !== null && Number(before.paymentLimit) !== 0 ? ((Number(after.paymentLimit) - Number(before.paymentLimit)) / Number(before.paymentLimit)) * 100 : null;
+const percent = (change: number) => `${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(1)}%`;
+
+/** A limit as CMS published it: a dollar amount, or its text when it gave no number. */
+export const limitLabel = (p: PaymentPeriod) => (p.paymentLimit !== null ? formatMoney(p.paymentLimit) : (p.paymentLimitText ?? "—"));
+
+/** The next quarter's limit, once CMS posts it: always with its start date, so nobody reads it as today's price. `now` is the limit in effect. */
+export function UpcomingLimit({ now, next }: { now: PaymentPeriod | null; next: PaymentPeriod | null }) {
+  if (!next) return null;
+  const change = limitChange(next, now);
+  return (
+    <p className="mt-3 text-sm text-ink">
+      <span className="font-semibold text-accent">Upcoming:</span> <span className="code-chip font-semibold">{limitLabel(next)}</span> per {next.dosageDescriptor ?? "billing unit"} starts {formatDate(next.effectiveStart)} ({formatPeriod(next.period)})
+      {change === null ? "" : `, ${percent(change)} from today’s limit`}.
+    </p>
+  );
+}
+
+export function PaymentHistoryTable({ payments, caption, latestPeriod }: { payments: PaymentPeriod[]; caption: string; latestPeriod: string | null }) {
   if (!payments.length) return <NoData />;
   const ordered = [...payments].sort((a, b) => b.period.localeCompare(a.period));
   return (
@@ -59,15 +79,12 @@ export function PaymentHistoryTable({ payments, caption }: { payments: PaymentPe
         </thead>
         <tbody>
           {ordered.map((p, i) => {
-            const prev = ordered[i + 1];
-            const change =
-              prev && p.paymentLimit !== null && prev.paymentLimit !== null && Number(prev.paymentLimit) !== 0
-                ? ((Number(p.paymentLimit) - Number(prev.paymentLimit)) / Number(prev.paymentLimit)) * 100
-                : null;
+            const change = limitChange(p, ordered[i + 1]);
             return (
               <tr key={p.period}>
                 <th scope="row" className={`${td} code-chip text-left font-semibold whitespace-nowrap text-ink`}>
                   {formatPeriod(p.period)}
+                  {latestPeriod && p.period > latestPeriod ? <span className="block text-[0.7rem] font-semibold text-accent">Upcoming</span> : null}
                 </th>
                 <td className={`${td} whitespace-nowrap text-ink-muted`}>
                   {formatDate(p.effectiveStart)} – {formatDate(p.effectiveEnd)}
@@ -83,7 +100,7 @@ export function PaymentHistoryTable({ payments, caption }: { payments: PaymentPe
                 <td className={`${td} code-chip whitespace-nowrap`}>{p.dosageDescriptor ?? "—"}</td>
                 <td className={`${td} code-chip text-right whitespace-nowrap`}>{p.coinsurancePct ? `${formatNumber(p.coinsurancePct, 3)}%` : "—"}</td>
                 <td className={`${td} code-chip whitespace-nowrap ${change === null ? "text-ink-faint" : change >= 0 ? "text-ink" : "text-ink"}`}>
-                  {change === null ? "—" : `${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(1)}%`}
+                  {change === null ? "—" : percent(change)}
                 </td>
                 <td className={`${td} min-w-[14rem] text-ink-muted`}>
                   {[p.notes, p.vaccineAwpPct ? `Vaccine AWP ${p.vaccineAwpPct}%` : null, p.bloodAwpPct ? `Blood AWP ${p.bloodAwpPct}%` : null, p.clottingFactor ? `Clotting factor: ${p.clottingFactor}` : null]
@@ -176,7 +193,9 @@ export function CrosswalkTable({
               <td className={`${td} whitespace-nowrap`}>{e.types.map((x) => TYPE_LABEL[x] ?? x).join(", ")}</td>
               <td className={`${td} code-chip text-xs whitespace-nowrap`}>
                 {e.periods.length > 1 ? `${formatPeriod(e.periods[0])} – ${formatPeriod(e.periods.at(-1)!)}` : formatPeriod(e.periods[0])}
-                {!e.isCurrent ? <span className="block text-[0.7rem] font-semibold text-accent">Not in {latestPeriod ? formatPeriod(latestPeriod) : "latest"} file</span> : null}
+                {!e.isCurrent ? (
+                  <span className="block text-[0.7rem] font-semibold text-accent">{e.isUpcoming ? `Starts ${formatPeriod(e.latestPeriod)}` : `Not in ${latestPeriod ? formatPeriod(latestPeriod) : "latest"} file`}</span>
+                ) : null}
               </td>
               <td className={`${td} text-xs whitespace-nowrap`}>
                 {e.fda ? (

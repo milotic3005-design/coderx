@@ -3,6 +3,7 @@ import { DataStatusBadge } from "@/components/badges";
 import { ExternalSourceLink } from "@/components/detail-blocks";
 import { Callout, PageHeader, TableScroll, td, th } from "@/components/layout-bits";
 import { cachedSources } from "@/lib/data/cached";
+import { todayUs } from "@/lib/dates";
 import { formatBytes, formatDate, formatDateTime, formatPeriod } from "@/lib/format";
 import { SOURCES, type SourceKey } from "@/ingest/sources";
 import { WA_EXCHANGE_INSURERS, type WaInsurerKey } from "@/ingest/wa-formularies";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 
 export default async function SourcesPage() {
   const { releases } = await cachedSources();
+  const isUpcoming = (r: (typeof releases)[number]) => !!r.effectiveStart && r.effectiveStart > todayUs();
   return (
     <>
       <PageHeader
@@ -26,7 +28,9 @@ export default async function SourcesPage() {
         {(Object.keys(SOURCES) as SourceKey[]).map((key) => {
           const s = SOURCES[key];
           const current = releases.filter((r) => r.sourceKey === key && r.isCurrent && r.releaseStatus === "succeeded");
-          const latest = [...current].sort((a, b) => (b.period ?? "").localeCompare(a.period ?? ""))[0];
+          const newestFirst = [...current].sort((a, b) => (b.period ?? "").localeCompare(a.period ?? ""));
+          const latest = newestFirst.find((r) => !isUpcoming(r)) ?? newestFirst[0];
+          const next = newestFirst.find((r) => r !== latest && isUpcoming(r));
           return (
             <section key={key} aria-labelledby={`src-${key}`} className="flex flex-col rounded-xl border hairline bg-surface p-5">
               <DataStatusBadge status={s.badge} />
@@ -49,6 +53,7 @@ export default async function SourcesPage() {
                 ) : latest ? (
                   <>
                     Current: <span className="code-chip font-semibold text-ink">{formatPeriod(latest.period)}</span> · imported {formatDateTime(latest.importedAt)}
+                    {next ? ` · ${formatPeriod(next.period)} starts ${formatDate(next.effectiveStart)}` : ""}
                   </>
                 ) : (
                   <span className="text-accent">Not imported yet</span>
@@ -105,7 +110,7 @@ export default async function SourcesPage() {
                 </td>
                 <td className={td}>
                   {r.releaseStatus === "succeeded" ? (
-                    <span className="font-semibold text-ok">{r.isCurrent ? "Current" : "Succeeded"}</span>
+                    <span className="font-semibold text-ok">{r.isCurrent ? (isUpcoming(r) ? "Upcoming" : "Current") : "Succeeded"}</span>
                   ) : r.releaseStatus === "superseded" ? (
                     <span className="text-ink-muted">Superseded</span>
                   ) : (

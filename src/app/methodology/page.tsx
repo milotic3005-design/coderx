@@ -85,7 +85,7 @@ export default function MethodologyPage() {
 
           <Section id="reimbursement" number="05" title="Reimbursement">
             <p>
-              Medicare Part B payment limits are shown per HCPCS billing unit exactly as published (three decimals), with the effective quarter, the ASP data quarter CMS cites, co-insurance percentage, and CMS notes. The “methodology” label is read only from the file’s own columns and notes (for example, vaccine AWP percentage or a CMS note about the biosimilar add-on). When CMS re-posts a quarter with different values, the earlier value is shown as a revision.
+              CMS posts each quarter’s files weeks before they start. CodeRx shows the limit, unit maximum and NDC crosswalk in effect today, labels the next quarter’s as upcoming with its start date, and switches on that date. Medicare Part B payment limits are shown per HCPCS billing unit exactly as published (three decimals), with the effective quarter, the ASP data quarter CMS cites, co-insurance percentage, and CMS notes. The “methodology” label is read only from the file’s own columns and notes (for example, vaccine AWP percentage or a CMS note about the biosimilar add-on). When CMS re-posts a quarter with different values, the earlier value is shown as a revision.
             </p>
             <p className="mt-3">
               Hospital outpatient (OPPS) rates come from CMS Addendum A (payment by APC) and Addendum B (status indicator and rate per HCPCS code) for the current quarter. CMS distributes both under its AMA CPT license page; CodeRx keeps only HCPCS Level II rows and APCs with CMS group titles, never CPT codes or descriptors. They feed the{" "}

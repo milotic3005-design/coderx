@@ -91,7 +91,7 @@ If real users are ever stopped, remove the `isScriptedLookup` branch in `src/pro
 
 ## Monitoring
 
-- `/api/health`: database latency, record counts, latest release per source.
+- `/api/health`: database latency, record counts, and per source the release in effect (`latest`) and any imported release that has not started yet (`upcoming`). A quarter CMS posts early moves from `upcoming` to `latest` on its start date, Eastern time, with no import or deploy. HCPCS is the exception: its table is rebuilt from the newest file, so `latest` names that file.
 - Vercel runtime logs: structured JSON errors (`scope`, `message`) without query text or IP addresses.
 - `/sources`: failed releases are listed with their error.
 

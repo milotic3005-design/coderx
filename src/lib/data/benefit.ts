@@ -57,8 +57,11 @@ async function sadFact(db: Database, code: string | null, isNoc: boolean): Promi
   return { status, products, contractorsListing, contractorsTotal, displayId };
 }
 
-/** NDCs from the newest crosswalk quarter that lists the code. CMS drops codes it does not pay, such as Enbrel's J1438, from later quarters. */
-async function ndcsFor(db: Database, code: string | null): Promise<string[]> {
+/** From rows sorted newest first: the newest quarter already in effect, or the upcoming one when there is no other. */
+const newestStarted = (rows: { period: string }[], inEffect: string) => (rows.find((r) => r.period <= inEffect) ?? rows[0])?.period;
+
+/** NDCs from the newest started crosswalk quarter that lists the code, else the upcoming one. CMS drops codes it does not pay, such as Enbrel's J1438, from later quarters. */
+async function ndcsFor(db: Database, code: string | null, inEffect: string): Promise<string[]> {
   if (!code) return [];
   const rows = await db
     .selectDistinct({ ndc11: t.ndcHcpcsCrosswalk.ndc11, period: t.ndcHcpcsCrosswalk.period })
@@ -66,7 +69,8 @@ async function ndcsFor(db: Database, code: string | null): Promise<string[]> {
     .innerJoin(t.sourceReleases, and(eq(t.sourceReleases.id, t.ndcHcpcsCrosswalk.sourceReleaseId), eq(t.sourceReleases.isCurrent, true)))
     .where(and(eq(t.ndcHcpcsCrosswalk.hcpcsCode, code), isNotNull(t.ndcHcpcsCrosswalk.ndc11)))
     .orderBy(desc(t.ndcHcpcsCrosswalk.period));
-  return rows.filter((r) => r.period === rows[0].period).flatMap((r) => (r.ndc11 ? [r.ndc11] : []));
+  const period = newestStarted(rows, inEffect);
+  return rows.filter((r) => r.period === period).flatMap((r) => (r.ndc11 ? [r.ndc11] : []));
 }
 
 export async function benefitData(query: { code?: string; slug?: string }, dbArg?: Database): Promise<BenefitData> {
@@ -84,7 +88,7 @@ export async function benefitData(query: { code?: string; slug?: string }, dbArg
   // A code can be linked to a drug through an older quarter even when the current crosswalk has no row for it.
   const linkedDrugs = drug ? [drug] : code ? await db.select().from(t.drugs).where(sql`${t.drugs.hcpcsCodes} @> ARRAY[${code}]::text[]`) : [];
   const [codeNdcs, sad, policies, notPayable, payment, opps] = await Promise.all([
-    ndcsFor(db, code),
+    ndcsFor(db, code, latest.get("cms_ndc_hcpcs")?.periodLabel ?? ""),
     sadFact(db, code, isNoc),
     latest.get("cms_mcd_lcds") && code ? db.select().from(t.dmePolicyCodes).where(eq(t.dmePolicyCodes.hcpcsCode, code)) : [],
     code && payRelease?.periodLabel ? db.select({ code: t.partBNotPayable.hcpcsCode }).from(t.partBNotPayable).where(and(eq(t.partBNotPayable.hcpcsCode, code), eq(t.partBNotPayable.period, payRelease.periodLabel))) : [],
@@ -173,7 +177,8 @@ export async function resolveBenefitQuery(q: string, dbArg?: Database): Promise<
   const ndc11 = looksLikeNdc(input) ? toNdc11(input) : null;
   if (ndc11) {
     const rows = await db.selectDistinct({ code: t.ndcHcpcsCrosswalk.hcpcsCode, period: t.ndcHcpcsCrosswalk.period }).from(t.ndcHcpcsCrosswalk).where(eq(t.ndcHcpcsCrosswalk.ndc11, ndc11)).orderBy(desc(t.ndcHcpcsCrosswalk.period));
-    const newest = rows[0]?.period;
+    const { latest } = await loadReleases(db);
+    const newest = newestStarted(rows, latest.get("cms_ndc_hcpcs")?.periodLabel ?? "");
     const codes = [...new Set(rows.filter((r) => r.period === newest).flatMap((r) => (r.code ? [r.code] : [])))];
     if (codes.length) return fromCodes(codes, null);
     const [packaged] = await db.select({ slug: t.drugs.slug, codes: t.drugs.hcpcsCodes }).from(t.ndcPackages).innerJoin(t.ndcProducts, eq(t.ndcProducts.productId, t.ndcPackages.productId)).innerJoin(t.drugs, eq(t.drugs.id, t.ndcProducts.drugId)).where(eq(t.ndcPackages.ndc11, ndc11)).limit(1);

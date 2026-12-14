@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ActiveBadge, DataStatusBadge, FamilyBadge } from "@/components/badges";
 import { CopyButton, RecordView } from "@/components/client-bits";
-import { LimitationsList } from "@/components/detail-blocks";
+import { limitLabel, LimitationsList, UpcomingLimit } from "@/components/detail-blocks";
 import { Breadcrumbs, Callout, Disclaimer, EmptyState, KeyValueGrid, NoData, PageHeader, Section, SectionNav, TableScroll, td, th } from "@/components/layout-bits";
 import { GlanceStrip, type GlanceAction, type GlanceItem } from "@/components/glance";
 import { ProvenanceFooter } from "@/components/provenance";
@@ -79,14 +79,18 @@ export default async function NdcPage({ params }: { params: Params }) {
   const currentRows = d.crosswalk.filter((x) => x.isCurrent);
   const title = primary ? `${[primary.product.proprietaryName, primary.product.proprietaryNameSuffix].filter(Boolean).join(" ")}` : (d.crosswalk[0]?.drugName ?? "NDC package");
 
-  const mainCode = d.codes.find((c) => c.crosswalk?.isCurrent) ?? d.codes[0] ?? null;
+  // Codes CMS links to this NDC only from the next quarter on are named as upcoming, never mixed in with today's.
+  const upcomingCodes = d.codes.filter((c) => c.crosswalk?.isUpcoming);
+  const listedCodes = d.codes.filter((c) => !c.crosswalk?.isUpcoming);
+  const upcomingText = upcomingCodes.length ? `CMS adds ${upcomingCodes.map((c) => c.code).join(", ")} in ${formatPeriod(upcomingCodes[0].crosswalk!.latestPeriod)}` : null;
+  const mainCode = listedCodes.find((c) => c.crosswalk?.isCurrent) ?? d.codes[0] ?? null;
   const units = mainCode?.crosswalk?.billUnitsPerPackage != null ? Number(mainCode.crosswalk.billUnitsPerPackage) : null;
-  const pay = mainCode?.payments[0];
+  const pay = mainCode?.payment;
   const limit = pay && pay.paymentLimit !== null ? Number(pay.paymentLimit) : null;
   const perPackage = units != null && limit != null ? units * limit : null;
   const fdaStatus = !primary ? "Not found" : primary.isActive ? "Listed" : primary.package.listingStatus === "excluded" ? "Excluded" : "Ended";
   const glance: GlanceItem[] = [
-    { label: d.codes.length > 1 ? "HCPCS codes" : "HCPCS code", value: d.codes.length ? <span className="code-chip">{d.codes.map((c) => c.code).join(", ")}</span> : "None", hint: d.codes.length ? "CMS NDC–HCPCS crosswalk" : "Not on a CMS crosswalk" },
+    { label: listedCodes.length > 1 ? "HCPCS codes" : "HCPCS code", value: listedCodes.length ? <span className="code-chip">{listedCodes.map((c) => c.code).join(", ")}</span> : "None", hint: upcomingText ?? (d.codes.length ? "CMS NDC–HCPCS crosswalk" : "Not on a CMS crosswalk") },
     { label: "Billable units / package", value: units != null ? <span className="code-chip">{formatNumber(units)}</span> : "—", hint: mainCode?.billingUnit.text ? `units of ${mainCode.billingUnit.text}` : "From the CMS crosswalk" },
     { label: "Payment per package", value: perPackage != null ? <span className="code-chip">{formatMoney(perPackage, 2)}</span> : "—", hint: perPackage != null && pay ? `Derived: units × ${formatMoney(limit)} (${formatPeriod(pay.period)})` : "No current payment limit" },
     { label: "FDA listing", value: fdaStatus, hint: primary?.manufacturerName ?? primary?.product.labelerName ?? "FDA NDC Directory", tone: fdaStatus === "Listed" ? "default" : "attention" },
@@ -288,7 +292,7 @@ export default async function NdcPage({ params }: { params: Params }) {
                         <td className={`${td} code-chip text-xs whitespace-nowrap`}>
                           {formatPeriod(x.periods[0])}
                           {x.periods.length > 1 ? ` – ${formatPeriod(x.periods.at(-1)!)}` : ""}
-                          {!x.isCurrent ? <span className="block font-semibold text-accent">Not in latest file</span> : null}
+                          {!x.isCurrent ? <span className="block font-semibold text-accent">{x.isUpcoming ? "Upcoming" : "Not in latest file"}</span> : null}
                         </td>
                       </tr>
                     ))}
@@ -307,7 +311,7 @@ export default async function NdcPage({ params }: { params: Params }) {
                 {d.codes
                   .filter((c) => c.payments.length)
                   .map((c) => {
-                    const p = c.payments[0];
+                    const p = c.payment ?? c.upcomingPayment!;
                     const units = currentRows.find((x) => x.hcpcsCode === c.code)?.billUnitsPerPackage;
                     const perPackage = p.paymentLimit !== null && units ? Number(p.paymentLimit) * Number(units) : null;
                     return (
@@ -316,10 +320,11 @@ export default async function NdcPage({ params }: { params: Params }) {
                           <Link href={`/hcpcs/${c.code}`} className="code-chip font-semibold text-brand hover:underline">
                             {c.code}
                           </Link>{" "}
-                          · {formatPeriod(p.period)} · effective {formatDate(p.effectiveStart)} – {formatDate(p.effectiveEnd)}
+                          · {c.payment ? "" : "Upcoming: "}
+                          {formatPeriod(p.period)} · effective {formatDate(p.effectiveStart)} – {formatDate(p.effectiveEnd)}
                         </p>
                         <p className="mt-1 font-display text-3xl font-semibold text-ink">
-                          <span className="code-chip">{p.paymentLimit !== null ? formatMoney(p.paymentLimit) : p.paymentLimitText}</span>
+                          <span className="code-chip">{limitLabel(p)}</span>
                           <span className="ml-2 text-base font-normal text-ink-muted">per {p.dosageDescriptor ?? "billing unit"}</span>
                         </p>
                         <p className="mt-1 text-xs text-ink-muted">
@@ -330,6 +335,7 @@ export default async function NdcPage({ params }: { params: Params }) {
                             <DataStatusBadge status="derived" /> {formatNumber(units)} units × {formatMoney(p.paymentLimit)} = <span className="code-chip font-semibold">{formatMoney(perPackage, 2)}</span> per 11-digit NDC package (arithmetic only; not a payment determination).
                           </p>
                         ) : null}
+                        {c.payment ? <UpcomingLimit now={c.payment.period === d.latestPaymentPeriod ? c.payment : null} next={c.upcomingPayment} /> : null}
                       </li>
                     );
                   })}

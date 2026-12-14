@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ActiveBadge, DataStatusBadge, FamilyBadge, NocBadge, NonMedicareBadge } from "@/components/badges";
 import { CopyButton, RecordView } from "@/components/client-bits";
-import { BillingUnitCard, CodeHistoryTable, CrosswalkTable, LimitationsList, PaymentHistoryTable, Sparkline } from "@/components/detail-blocks";
+import { BillingUnitCard, CodeHistoryTable, CrosswalkTable, LimitationsList, limitLabel, PaymentHistoryTable, Sparkline, UpcomingLimit } from "@/components/detail-blocks";
 import { Breadcrumbs, Callout, Disclaimer, KeyValueGrid, NoData, PageHeader, Section, SectionNav } from "@/components/layout-bits";
 import { ProvenanceFooter } from "@/components/provenance";
 import { DrugPayerChanges } from "@/components/drug-payer-changes";
@@ -46,16 +46,21 @@ export default async function HcpcsPage({ params, searchParams }: { params: Para
   if (!d) notFound();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
-  const latest = d.payments[0];
-  const isCurrentPayment = latest && latest.period === d.latestPaymentPeriod;
+  // A code new to the next quarter has no limit that has started, so its upcoming one is shown instead.
+  const latest = d.payment ?? d.upcomingPayment;
+  const isUpcomingPayment = !d.payment && !!d.upcomingPayment;
+  const isCurrentPayment = !!d.payment && d.payment.period === d.latestPaymentPeriod;
   const currentCrosswalk = d.crosswalk.filter((x) => x.isCurrent);
-  const pastCrosswalk = d.crosswalk.filter((x) => !x.isCurrent);
+  const upcomingCrosswalk = d.crosswalk.filter((x) => x.isUpcoming);
+  const pastCrosswalk = d.crosswalk.filter((x) => !x.isCurrent && !x.isUpcoming);
+  const inactiveText = d.startsOn ? `Starts ${formatDate(d.startsOn)}` : `Terminated ${formatDate(d.code.terminationDate)}`;
   const nonMedicare = d.family?.medicare === "non-medicare";
   const pricing = d.code.pricingIndicators.map((p) => `${p} — ${PRICING_INDICATORS[p] ?? "Unknown"}`).join("; ");
   const mueOf = (k: string) => d.mue.find((m) => m.serviceType === k)?.value;
   const mueText = d.mue.length ? [mueOf("practitioner"), mueOf("outpatient_hospital")].map((v) => v ?? "—").join(" / ") : null;
-  const limitText = isCurrentPayment ? (latest.paymentLimit !== null ? formatMoney(latest.paymentLimit) : (latest.paymentLimitText ?? null)) : null;
-  const coins = isCurrentPayment && latest.coinsurancePct != null ? Number(latest.coinsurancePct) : null;
+  const limitText = isCurrentPayment && latest ? (latest.paymentLimit !== null ? formatMoney(latest.paymentLimit) : (latest.paymentLimitText ?? null)) : null;
+  const upcomingText = d.upcomingPayment ? `${limitLabel(d.upcomingPayment)} starts ${formatDate(d.upcomingPayment.effectiveStart)}` : null;
+  const coins = isCurrentPayment && latest && latest.coinsurancePct != null ? Number(latest.coinsurancePct) : null;
   const glance: GlanceItem[] = [
     {
       label: "Billing unit",
@@ -65,7 +70,7 @@ export default async function HcpcsPage({ params, searchParams }: { params: Para
     {
       label: "Part B payment limit",
       value: limitText ? <span className="code-chip">{limitText}</span> : "None",
-      hint: limitText ? `per ${latest!.dosageDescriptor ?? "unit"} · ${formatPeriod(latest!.period)}` : d.code.isNoc ? "NOC — priced by the MAC" : `Not in ${d.latestPaymentPeriod ? formatPeriod(d.latestPaymentPeriod) : "the latest file"}`,
+      hint: limitText ? `per ${latest!.dosageDescriptor ?? "unit"} · ${formatPeriod(latest!.period)}${upcomingText ? ` · ${upcomingText}` : ""}` : upcomingText ? upcomingText : d.code.isNoc ? "NOC — priced by the MAC" : `Not in ${d.latestPaymentPeriod ? formatPeriod(d.latestPaymentPeriod) : "the latest file"}`,
     },
     {
       label: "Max units / day",
@@ -81,7 +86,7 @@ export default async function HcpcsPage({ params, searchParams }: { params: Para
     {
       label: "NDCs on CMS crosswalk",
       value: <span className="code-chip">{currentCrosswalk.length}</span>,
-      hint: d.latestCrosswalkPeriod ? `${formatPeriod(d.latestCrosswalkPeriod)} crosswalk` : "No crosswalk imported",
+      hint: d.latestCrosswalkPeriod ? `${formatPeriod(d.latestCrosswalkPeriod)} crosswalk${upcomingCrosswalk.length ? ` · ${upcomingCrosswalk.length} more in ${formatPeriod(upcomingCrosswalk[0].latestPeriod)}` : ""}` : "No crosswalk imported",
     },
   ];
 
@@ -139,7 +144,7 @@ export default async function HcpcsPage({ params, searchParams }: { params: Para
         badges={
           <>
             <FamilyBadge code={code} size="md" />
-            <ActiveBadge active={d.isActive} endDate={d.code.terminationDate} inactiveLabel={`Terminated ${formatDate(d.code.terminationDate)}`} />
+            <ActiveBadge active={d.isActive && !d.startsOn} endDate={d.code.terminationDate} inactiveLabel={inactiveText} />
             {d.code.isNoc ? <NocBadge /> : null}
             {nonMedicare ? <NonMedicareBadge /> : null}
             {d.code.droppedFromFile ? <DataStatusBadge status="historical" /> : null}
@@ -210,7 +215,7 @@ export default async function HcpcsPage({ params, searchParams }: { params: Para
                 { label: "Long descriptor", value: d.code.longDescription },
                 { label: "Short descriptor", value: d.code.shortDescription ?? "—", mono: true },
                 { label: "Code family", value: d.family ? `${d.family.letter} — ${d.family.name}` : "—" },
-                { label: "Status", value: d.isActive ? "Active" : `Terminated ${formatDate(d.code.terminationDate)}` },
+                { label: "Status", value: d.isActive && !d.startsOn ? "Active" : inactiveText },
                 { label: "Added to HCPCS", value: formatDate(d.code.addedDate) },
                 { label: "Action effective date", value: formatDate(d.code.actionEffectiveDate) },
                 { label: "Termination date", value: d.code.terminationDate ? formatDate(d.code.terminationDate) : "None" },
@@ -259,10 +264,10 @@ export default async function HcpcsPage({ params, searchParams }: { params: Para
               <div className="mb-6 grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
                 <div className="rounded-xl border hairline bg-surface p-5">
                   <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
-                    {isCurrentPayment ? "Current" : "Most recent"} Medicare Part B payment limit · {formatPeriod(latest.period)}
+                    {isCurrentPayment ? "Current" : isUpcomingPayment ? "Upcoming" : "Most recent"} Medicare Part B payment limit · {formatPeriod(latest.period)}
                   </p>
                   <p className="mt-1 font-display text-4xl font-semibold text-ink">
-                    <span className="code-chip">{latest.paymentLimit !== null ? formatMoney(latest.paymentLimit) : (latest.paymentLimitText ?? "—")}</span>
+                    <span className="code-chip">{limitLabel(latest)}</span>
                     <span className="ml-2 text-base font-normal text-ink-muted">per {latest.dosageDescriptor ?? "billing unit"}</span>
                   </p>
                   <p className="mt-2 text-sm text-ink-muted">
@@ -271,13 +276,18 @@ export default async function HcpcsPage({ params, searchParams }: { params: Para
                     {latest.coinsurancePct ? ` · coinsurance ${Number(latest.coinsurancePct).toFixed(3)}%` : ""}
                   </p>
                   {latest.notes ? <p className="mt-2 text-sm text-ink">CMS note: “{latest.notes}”</p> : null}
-                  {!isCurrentPayment ? (
+                  {isUpcomingPayment ? (
+                    <p className="mt-2 text-sm font-semibold text-accent">
+                      Starts {formatDate(latest.effectiveStart)}. No limit for {code} is in effect today{d.latestPaymentPeriod ? ` (${formatPeriod(d.latestPaymentPeriod)})` : ""}.
+                    </p>
+                  ) : !isCurrentPayment ? (
                     <p className="mt-2 text-sm font-semibold text-accent">
                       Not in the latest payment limit file ({d.latestPaymentPeriod ? formatPeriod(d.latestPaymentPeriod) : "latest"}). Shown for history only.
                     </p>
                   ) : null}
+                  {d.payment ? <UpcomingLimit now={isCurrentPayment ? d.payment : null} next={d.upcomingPayment} /> : null}
                 </div>
-                <Sparkline values={[...d.payments].reverse().filter((p) => p.paymentLimit !== null).map((p) => ({ period: p.period, value: Number(p.paymentLimit) }))} label="Payment limit trend" />
+                <Sparkline values={[...d.payments].reverse().filter((p) => p.paymentLimit !== null && (!d.upcomingPayment || p.period < d.upcomingPayment.period)).map((p) => ({ period: p.period, value: Number(p.paymentLimit) }))} label="Payment limit trend" />
               </div>
             ) : (
               <div className="mb-6">
@@ -288,7 +298,7 @@ export default async function HcpcsPage({ params, searchParams }: { params: Para
               </div>
             )}
             <h3 className="mb-3 text-sm font-semibold text-ink">Quarterly history</h3>
-            <PaymentHistoryTable payments={d.payments} caption={`Medicare Part B payment limits for ${code} by quarter`} />
+            <PaymentHistoryTable payments={d.payments} caption={`Medicare Part B payment limits for ${code} by quarter`} latestPeriod={d.latestPaymentPeriod} />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="rounded-xl border hairline bg-surface p-5 text-sm">
                 <p className="font-semibold text-ink">Medicare hospital outpatient (OPPS){d.opps ? ` · ${formatPeriod(d.opps.period)}` : ""}</p>
@@ -343,16 +353,26 @@ export default async function HcpcsPage({ params, searchParams }: { params: Para
             title="NDC packages"
             description="Packages CMS assigns to this code in its NDC–HCPCS crosswalks, with billable units per package. Only official crosswalk rows are shown."
           >
-            <CrosswalkTable
-              entries={currentCrosswalk}
-              caption={`NDCs crosswalked to ${code} in the latest CMS file`}
-              paymentLimit={isCurrentPayment ? latest?.paymentLimit : null}
-              latestPeriod={d.latestCrosswalkPeriod}
-            />
+            {currentCrosswalk.length || !upcomingCrosswalk.length ? (
+              <CrosswalkTable
+                entries={currentCrosswalk}
+                caption={`NDCs crosswalked to ${code} in the latest CMS file`}
+                paymentLimit={isCurrentPayment ? latest?.paymentLimit : null}
+                latestPeriod={d.latestCrosswalkPeriod}
+              />
+            ) : null}
             {isCurrentPayment && currentCrosswalk.length ? (
               <p className="mt-2 text-xs text-ink-muted">
                 <DataStatusBadge status="derived" /> “Derived $ / NDC” = billable units per NDC × the current payment limit. It is arithmetic for orientation, not a payment amount.
               </p>
+            ) : null}
+            {upcomingCrosswalk.length ? (
+              <div className={currentCrosswalk.length ? "mt-6" : ""}>
+                <h3 className="mb-3 text-sm font-semibold text-ink">
+                  Upcoming: {upcomingCrosswalk.length} NDC(s) CMS adds to {code} in {formatPeriod(upcomingCrosswalk[0].latestPeriod)}
+                </h3>
+                <CrosswalkTable entries={upcomingCrosswalk} caption={`NDCs CMS adds to ${code} in ${formatPeriod(upcomingCrosswalk[0].latestPeriod)}`} latestPeriod={d.latestCrosswalkPeriod} />
+              </div>
             ) : null}
             {pastCrosswalk.length ? (
               <details className="mt-6">

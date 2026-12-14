@@ -4,7 +4,7 @@ import { BillingCalculator, type CalculatorPackage, type CalculatorPrefill } fro
 import { Callout, Disclaimer, PageHeader } from "@/components/layout-bits";
 import { cachedHcpcsDetail } from "@/lib/data/cached";
 import { todayUs } from "@/lib/dates";
-import { formatPeriod } from "@/lib/format";
+import { formatDate, formatPeriod } from "@/lib/format";
 import { normalizeHcpcs } from "@/lib/hcpcs";
 import { parseNdc } from "@/lib/ndc";
 import { readPackageDescription } from "@/lib/package-label";
@@ -71,7 +71,8 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
           .sort((a, b) => Number(b.fdaListed) - Number(a.fdaListed) || a.amountPerItem - b.amountPerItem || (a.labeler ?? "").localeCompare(b.labeler ?? ""));
         prefill.packageSource = d.releases.crosswalk;
       }
-      const p = d.payments[0];
+      if (d.startsOn) notices.push(`${code} starts ${formatDate(d.startsOn)}, so it has no payment limit in effect today.`);
+      const p = d.payment;
       if (p && p.paymentLimit !== null && p.period === d.latestPaymentPeriod) {
         prefill.paymentLimit = Number(p.paymentLimit);
         prefill.paymentSource = `CMS Part B payment limit ${formatPeriod(p.period)} (per ${p.dosageDescriptor ?? "unit"}). Edit or clear as needed.`;
