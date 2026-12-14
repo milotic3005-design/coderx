@@ -60,6 +60,8 @@ function ChangeRow({ match: { change: c, because, groupOnly }, subject, today }:
 
 const POLICY_CHIP: Record<PolicyStatus, { label: string; className: string }> = {
   preferred: { label: "Preferred", className: "bg-ok-tint text-ok" },
+  "no approval needed": { label: "No approval needed", className: "bg-ok-tint text-ok" },
+  "not on approval list": { label: "Not on approval list", className: "bg-paper-sunken text-ink" },
   "needs approval": { label: "Needs approval", className: "bg-accent-tint text-ink" },
   "after other irons": { label: "After other irons", className: "bg-accent-tint text-ink" },
   "brand and generic differ": { label: "Brand and generic differ", className: "bg-accent-tint text-ink" },

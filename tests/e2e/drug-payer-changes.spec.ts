@@ -101,7 +101,7 @@ test.describe("Payer changes on drug and code pages", () => {
     await unlock(page, baseURL, IRON);
     const policies = section(page).getByRole("region", { name: "Current policies for Monoferric (ferric derisomaltose)" });
     await expect(policies.getByRole("listitem")).toHaveCount(ivIron.payers.length);
-    await expect(policies.getByRole("listitem").filter({ hasText: "Regence" })).toContainText("No public policy found");
+    await expect(policies.getByRole("listitem").filter({ hasText: "Regence (Medicare Advantage)" })).toContainText("Not on approval list");
     // A drug that is not an IV iron has no such list.
     await unlock(page, baseURL, DRUG);
     await expect(section(page).getByRole("heading", { name: /^Current policies/ })).toHaveCount(0);

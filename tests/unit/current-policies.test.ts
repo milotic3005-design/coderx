@@ -63,11 +63,45 @@ describe("what each row says", () => {
     expect(row(MONOFERRIC, "Apple Health").rule).toMatch(/medical benefit.*no prior approval.*pharmacy benefit.*prior approval/i);
   });
 
-  it("says no public policy was found for Regence, with what was checked, instead of guessing", () => {
-    const r = row(MONOFERRIC, "Regence");
+  it("lists payers by name, each once, so one can be found by scanning", () => {
+    const names = file.payers.map((p) => p.payer);
+    expect(names).toEqual([...new Set(names)].sort((a, b) => a.localeCompare(b, "en")));
+  });
+
+  it("has a row for every payer the list once named as not checked", () => {
+    for (const name of ["Kaiser Permanente", "Molina", "Community Health Plan of Washington", "Coordinated Care", "Wellpoint (Apple Health)", "LifeWise", "Asuris", "Uniform Medical Plan"]) row(MONOFERRIC, name);
+    for (const name of ["Aetna", "Humana", "Kaiser Permanente", "Regence", "UnitedHealthcare", "Wellcare", "Wellpoint"]) row(MONOFERRIC, `${name} (Medicare Advantage)`);
+  });
+
+  it("keeps a payer's Medicare answer apart from its other plans", () => {
+    expect(row(MONOFERRIC, "Wellpoint (Apple Health)").status).toBe("no approval needed");
+    expect(row(MONOFERRIC, "Wellpoint (Medicare Advantage)").status).toBe("after other irons");
+    expect(row(MONOFERRIC, "UnitedHealthcare (Commercial)").status).toBe("not covered");
+    expect(row(MONOFERRIC, "UnitedHealthcare (Medicare Advantage)").status).toBe("after other irons");
+    // Feraheme is a first choice for UnitedHealthcare Medicare and a second one for Humana and Aetna Medicare.
+    expect(row(FERAHEME, "UnitedHealthcare (Medicare Advantage)").status).toBe("preferred");
+    expect(row(FERAHEME, "Humana (Medicare Advantage)").status).toBe("after other irons");
+    expect(row(FERAHEME, "Aetna (Medicare Advantage)").status).toBe("after other irons");
+  });
+
+  it("gives LifeWise the same rules as Premera, from LifeWise's own copy of the shared policy", () => {
+    const payer = (name: string) => file.payers.find((p) => p.payer === name)!;
+    expect(payer("LifeWise").rules).toEqual(payer("Premera").rules);
+    expect(payer("LifeWise").source?.link.url).toContain("lifewisewa.com");
+  });
+
+  it("does not turn a drug's absence from an approval list into a promise", () => {
+    const absent = file.payers.flatMap((p) => Object.values(p.rules).filter((r) => r.status === "not on approval list"));
+    expect(absent.length).toBeGreaterThan(0);
+    for (const r of absent) expect(r.rule).toMatch(/names no IV iron.*confirm with the plan/i);
+    expect(row(MONOFERRIC, "Regence").status).toBe("not on approval list");
+  });
+
+  it("says why when the answer is unknown", () => {
+    const r = row(MONOFERRIC, "Molina");
     expect(r.status).toBe("unknown");
-    expect(r.rule).toMatch(/no public policy found/i);
-    expect(r.rule).toMatch(/dru408/);
+    expect(r.rule).toMatch(/blocks automated/i);
+    expect(r.rule).toMatch(/Apple Health row/);
   });
 });
 

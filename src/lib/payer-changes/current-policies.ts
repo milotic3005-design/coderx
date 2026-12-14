@@ -19,7 +19,11 @@ const PRODUCTS = [
 /** Ferumoxytol sold for MRI (HCPCS A9574): not an iron treatment, so these policies are not about it. */
 const IMAGING = "ferabright";
 
-export const POLICY_STATUSES = ["preferred", "needs approval", "after other irons", "brand and generic differ", "not covered", "unknown"] as const;
+/**
+ * "no approval needed": the payer's own lookup tool or drug list says so. "not on approval list": the payer publishes the
+ * list of drugs that need approval and this one is not on it, which is weaker, so the rule tells the reader to confirm.
+ */
+export const POLICY_STATUSES = ["preferred", "no approval needed", "not on approval list", "needs approval", "after other irons", "brand and generic differ", "not covered", "unknown"] as const;
 export type PolicyStatus = (typeof POLICY_STATUSES)[number];
 
 const text = z.string().trim().min(1);
