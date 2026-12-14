@@ -56,7 +56,8 @@ export async function readThrough<A extends unknown[], R>(store: (day: string, .
   }
 }
 
-export const cachedHcpcsDetail = cached((code: string) => getHcpcsDetail(code), "hcpcs");
+// v2: linked drugs carry their brand name, ingredients and FDA classes. Copies saved by earlier deploys lack them, so they must not be reused.
+export const cachedHcpcsDetail = cached((code: string) => getHcpcsDetail(code), "hcpcs:v2");
 export const cachedDrugDetail = cached((slug: string) => getDrugDetail(slug), "drug");
 export const cachedNdcDetail = cached((ndc11: string) => getNdcDetail(ndc11), "ndc");
 export const cachedManufacturerDetail = cached((id: string) => getManufacturerDetail(id), "manufacturer");

@@ -47,6 +47,12 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((utc(to) - utc(from)) / DAY_MS);
 }
 
+/** Today in Washington: days until a change are counted for the Pacific time zone. */
+export const todayPacific = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+
+/** The alert runs on the 8th and 22nd; past this many days since the last edition, one was missed. */
+export const STALE_AFTER_DAYS = 18;
+
 export function whenLabel(days: number): string {
   const n = Math.abs(days);
   const unit = n === 1 ? "day" : "days";

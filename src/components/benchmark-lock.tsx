@@ -2,7 +2,7 @@ import { LockKeyhole, Unlock } from "lucide-react";
 
 /**
  * Password form for CodeRx's protected tools (the site-of-care check and the payer policy and formulary changes
- * page share one password); posts to /api/benchmark-access and returns to `next`. Each page passes its own wording.
+ * share one password); posts to /api/benchmark-access and returns to `next`. Each page passes its own wording.
  */
 export function BenchmarkUnlockForm({
   next,

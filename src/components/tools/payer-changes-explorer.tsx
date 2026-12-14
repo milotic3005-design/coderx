@@ -4,19 +4,18 @@
  * The searchable list of payer policy and formulary changes. Filters run in the browser and are kept in the page
  * address (replaceState), so a filtered view can be bookmarked or sent to a colleague who has the password.
  */
-import { CircleAlert, CircleCheck, ExternalLink, Search } from "lucide-react";
+import { CircleAlert, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { ChangeDetails, StatusChips } from "@/components/tools/payer-change-details";
+import { formatDate } from "@/lib/format";
 import type { PayerChange } from "@/lib/payer-changes/types";
 import {
   CHANGE_TYPES,
   DEFAULT_FILTERS,
   WINDOWS,
-  affectsCurrent,
-  changeTypes,
   daysBetween,
   filterChanges,
   filtersToQuery,
-  isUnconfirmed,
   tiles,
   whenLabel,
   type ChangeType,
@@ -26,9 +25,6 @@ import {
 } from "@/lib/payer-changes/view";
 
 const field = "mt-1 block min-h-11 w-full rounded-lg border border-rule-strong bg-surface-raised px-3 text-base text-ink";
-const chip = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold";
-const fmt = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-const TYPE_LABEL = Object.fromEntries(CHANGE_TYPES.map((t) => [t.id, t.label])) as Record<ChangeType, string>;
 
 const PRESETS: { key: keyof Tiles; label: string; caption: string; filters: Filters }[] = [
   { key: "within14", label: "Due within 14 days", caption: "Includes changes already in effect", filters: { ...DEFAULT_FILTERS, window: "14" } },
@@ -156,7 +152,7 @@ export function PayerChangesExplorer({ changes, today, edition, payers, initial 
           return (
             <section key={date} aria-labelledby={`d-${date}`}>
               <h3 id={`d-${date}`} className="sticky top-16 z-10 mb-3 border-b hairline bg-paper/95 py-2 text-lg font-semibold text-ink backdrop-blur">
-                {fmt(date)} <span className={`font-normal ${days <= 0 ? "text-accent" : "text-ink-muted"}`}>· {whenLabel(days)}</span>{" "}
+                {formatDate(date)} <span className={`font-normal ${days <= 0 ? "text-accent" : "text-ink-muted"}`}>· {whenLabel(days)}</span>{" "}
                 <span className="text-sm font-normal text-ink-faint">
                   ({rows.length} {rows.length === 1 ? "change" : "changes"})
                 </span>
@@ -184,35 +180,7 @@ export function PayerChangesExplorer({ changes, today, edition, payers, initial 
   );
 }
 
-function StatusChips({ c, edition }: { c: PayerChange; edition: string }) {
-  const status =
-    c.status === "NEW" ? (
-      <span className={`${chip} bg-brand-tint text-ink`}>New in the {fmt(edition)} alert</span>
-    ) : c.status === "REPEAT" ? (
-      <span className={`${chip} bg-ok-tint text-ok`}>
-        <CircleCheck aria-hidden="true" className="h-3 w-3" /> Re-checked {fmt(edition)}
-      </span>
-    ) : c.status === "UNVERIFIED" ? (
-      <span className={`${chip} bg-accent-tint text-ink`}>
-        <CircleAlert aria-hidden="true" className="h-3 w-3" /> Alert could not verify
-      </span>
-    ) : (
-      <span className={`${chip} bg-paper-sunken text-ink-muted`}>Not re-checked in this alert</span>
-    );
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {status}
-      {isUnconfirmed(c) && c.status !== "UNVERIFIED" ? (
-        <span className={`${chip} bg-accent-tint text-ink`}>
-          <CircleAlert aria-hidden="true" className="h-3 w-3" /> {c.review?.verdict ?? "Not confirmed"}
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
 function ChangeCard({ c, edition }: { c: PayerChange; edition: string }) {
-  const current = affectsCurrent(c);
   return (
     <article className="rounded-xl border hairline bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -224,60 +192,7 @@ function ChangeCard({ c, edition }: { c: PayerChange; edition: string }) {
         </div>
         <StatusChips c={c} edition={edition} />
       </div>
-      <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-xs font-semibold tracking-wide text-ink-faint uppercase">Before</dt>
-          <dd className="text-ink-muted">{c.old}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold tracking-wide text-ink-faint uppercase">Now</dt>
-          <dd className="font-semibold text-ink">{c.new}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold tracking-wide text-ink-faint uppercase">Current patients</dt>
-          <dd className={current ? "font-semibold text-ink" : "text-ink-muted"}>{c.currentPatients}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold tracking-wide text-ink-faint uppercase">To do</dt>
-          <dd className="text-ink">{c.action}</dd>
-        </div>
-      </dl>
-      {c.review ? (
-        <div className={`mt-3 rounded-lg border px-3 py-2 text-sm ${c.review.verdict === "Confirmed" ? "border-ok/40 bg-ok-tint/50" : "border-accent/40 bg-accent-tint/50"}`}>
-          <p className="font-semibold text-ink">
-            Follow-up check, {fmt(c.review.date)}: {c.review.verdict}
-          </p>
-          <p className="mt-0.5 text-ink">{c.review.text}</p>
-          {c.review.source ? (
-            <a href={c.review.source.url} rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 font-semibold text-brand underline">
-              {c.review.source.label} <ExternalLink aria-hidden="true" className="h-3 w-3" />
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t hairline pt-3 text-xs">
-        <span className="text-ink-muted">{changeTypes(c).map((t) => TYPE_LABEL[t]).join(" · ")}</span>
-        {c.codes.length ? (
-          <span className="flex flex-wrap gap-1">
-            {c.codes.map((code) => (
-              <span key={code} className="code-chip rounded bg-paper-sunken px-1.5 py-0.5 text-ink">
-                {code}
-              </span>
-            ))}
-          </span>
-        ) : null}
-        {c.links.length ? (
-          <span className="flex flex-wrap gap-x-3 gap-y-1">
-            {c.links.map((l) => (
-              <a key={l.url} href={l.url} rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand underline">
-                {l.label} <ExternalLink aria-hidden="true" className="h-3 w-3" />
-              </a>
-            ))}
-          </span>
-        ) : (
-          <span className="text-ink-faint">No payer link in the alert</span>
-        )}
-      </div>
+      <ChangeDetails c={c} />
     </article>
   );
 }

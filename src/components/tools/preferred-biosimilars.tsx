@@ -1,7 +1,7 @@
 /** Preferred trastuzumab, bevacizumab and denosumab products by payer, with how far each cell is confirmed. */
 import { CircleAlert, CircleCheck, ExternalLink } from "lucide-react";
 import { Callout, TableScroll, td, th } from "@/components/layout-bits";
-import { BIOSIMILAR_DRUGS, type BiosimilarCell, type BiosimilarMap, type CellStatus } from "@/lib/payer-changes/biosimilars";
+import { BIOSIMILAR_DRUGS, type BiosimilarCell, type BiosimilarColumn, type BiosimilarMap, type CellStatus } from "@/lib/payer-changes/biosimilars";
 
 const chip = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap";
 const STATUS: Record<CellStatus, { label: string; className: string; icon?: "ok" | "warn" }> = {
@@ -42,45 +42,53 @@ function Cell({ cell }: { cell: BiosimilarCell }) {
   );
 }
 
+/** The payer-by-product table; `columns` keeps only the drugs a page is about. */
+export function PreferredTable({ map, columns }: { map: BiosimilarMap; columns?: BiosimilarColumn[] }) {
+  const shown = columns ? BIOSIMILAR_DRUGS.filter((d) => columns.includes(d.id)) : BIOSIMILAR_DRUGS;
+  return (
+    <TableScroll label="Preferred biosimilars by payer">
+      <table className={`w-full table-fixed border-collapse ${shown.length > 2 ? "min-w-[60rem]" : "min-w-[32rem]"}`}>
+        <colgroup>
+          <col className="w-44" />
+          {shown.map((d) => (
+            <col key={d.id} />
+          ))}
+        </colgroup>
+        <caption className="sr-only">Preferred products by payer from January 1, 2027. Each cell gives the preferred products, what else the payer&apos;s document says, and whether it was confirmed.</caption>
+        <thead>
+          <tr>
+            <th scope="col" className={th}>
+              Payer (line)
+            </th>
+            {shown.map((d) => (
+              <th key={d.id} scope="col" className={th}>
+                {d.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {map.rows.map((r) => (
+            <tr key={`${r.payer}|${r.scope ?? ""}`}>
+              <th scope="row" className={`${td} text-left font-semibold text-ink`}>
+                {r.payer}
+                {r.scope ? <span className="mt-0.5 block text-xs font-normal text-ink-muted">{r.scope}</span> : null}
+              </th>
+              {shown.map((d) => (
+                <Cell key={d.id} cell={r.cells[d.id]} />
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableScroll>
+  );
+}
+
 export function PreferredBiosimilars({ map }: { map: BiosimilarMap }) {
   return (
     <div className="space-y-6">
-      <TableScroll label="Preferred biosimilars by payer">
-        <table className="w-full min-w-[60rem] table-fixed border-collapse">
-          <colgroup>
-            <col className="w-44" />
-            {BIOSIMILAR_DRUGS.map((d) => (
-              <col key={d.id} />
-            ))}
-          </colgroup>
-          <caption className="sr-only">Preferred products by payer from January 1, 2027. Each cell gives the preferred products, what else the payer&apos;s document says, and whether it was confirmed.</caption>
-          <thead>
-            <tr>
-              <th scope="col" className={th}>
-                Payer (line)
-              </th>
-              {BIOSIMILAR_DRUGS.map((d) => (
-                <th key={d.id} scope="col" className={th}>
-                  {d.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {map.rows.map((r) => (
-              <tr key={`${r.payer}|${r.scope ?? ""}`}>
-                <th scope="row" className={`${td} text-left font-semibold text-ink`}>
-                  {r.payer}
-                  {r.scope ? <span className="mt-0.5 block text-xs font-normal text-ink-muted">{r.scope}</span> : null}
-                </th>
-                {BIOSIMILAR_DRUGS.map((d) => (
-                  <Cell key={d.id} cell={r.cells[d.id]} />
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableScroll>
+      <PreferredTable map={map} />
 
       <Callout tone="info" title="Patients already on a product">
         {map.currentUsers}

@@ -8,6 +8,7 @@ import { CopyButton, RecordView } from "@/components/client-bits";
 import { BillingUnitCard, CodeHistoryTable, CrosswalkTable, LimitationsList, PaymentHistoryTable, Sparkline } from "@/components/detail-blocks";
 import { Breadcrumbs, Callout, Disclaimer, KeyValueGrid, NoData, PageHeader, Section, SectionNav } from "@/components/layout-bits";
 import { ProvenanceFooter } from "@/components/provenance";
+import { DrugPayerChanges } from "@/components/drug-payer-changes";
 import { GlanceStrip, type GlanceItem } from "@/components/glance";
 import { StickyRecordBar } from "@/components/sticky-record-bar";
 import { CoverageLinks, MueTable } from "@/components/tool-blocks";
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function HcpcsPage({ params }: { params: Params }) {
+export default async function HcpcsPage({ params, searchParams }: { params: Params; searchParams: Promise<{ access?: string | string[] }> }) {
   const raw = decodeURIComponent((await params).code);
   const code = normalizeHcpcs(raw);
   if (!code) notFound();
@@ -440,8 +441,17 @@ export default async function HcpcsPage({ params }: { params: Params }) {
             id="coverage"
             number="06"
             title="Coverage and policy"
-            description="Medicare coverage is set nationally (NCDs) and by each Medicare Administrative Contractor (LCDs and Billing & Coding articles). These links open the official documents."
+            description={d.code.isDrug ? "What Washington payers are changing for this code's drugs, then the official Medicare coverage documents." : "Links to the official Medicare coverage documents."}
           >
+            {d.code.isDrug ? (
+              <div className="mb-8">
+                <DrugPayerChanges subject={code} drugs={d.linkedDrugs} codes={[code]} path={`/hcpcs/${code}`} denied={(await searchParams).access === "denied"} />
+              </div>
+            ) : null}
+            <h3 className="text-base font-semibold text-ink">Medicare coverage documents</h3>
+            <p className="mt-1 mb-4 max-w-3xl text-sm text-ink-muted">
+              Medicare coverage is set nationally (NCDs) and by each Medicare Administrative Contractor (LCDs and Billing &amp; Coding articles). These links open the official documents.
+            </p>
             <CoverageLinks keywords={[{ label: code, value: code }]} />
           </Section>
 

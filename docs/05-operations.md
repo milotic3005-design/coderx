@@ -99,7 +99,7 @@ If real users are ever stopped, remove the `isScriptedLookup` branch in `src/pro
 
 Generate tokens with `openssl rand -base64 48`. Store `DATABASE_URL`, `CODERX_ADMIN_TOKEN`, and `CRON_SECRET` as **sensitive** Vercel environment variables. The Purple Book job reads `CODERX_ADMIN_TOKEN` from `.env.production.local` on the operator's Mac (below). No secret is read by client code; only `NEXT_PUBLIC_SITE_URL` is public.
 
-`CODERX_BENCHMARK_PASSWORD` (sensitive; production and preview) is the CodeRx password. It protects `/tools/soc-check` and `/tools/payer-changes`: they render only for a browser holding the `coderx_benchmark` cookie, which `POST /api/benchmark-access` sets (httpOnly, 30 days) after a constant-time password check, rate-limited to 5 attempts per minute per IP. The cookie is an HMAC derived from the password, so changing the variable (and redeploying) signs everyone out. With the variable unset those pages stay locked. The names say "benchmark" because the gate was built for the MultiCare price benchmark (retired below); they were kept so the password and existing sign-ins carry over. The production E2E run reads the password from `.env.production.local`.
+`CODERX_BENCHMARK_PASSWORD` (sensitive; production and preview) is the CodeRx password. It protects `/tools/soc-check`, `/tools/payer-changes`, and the payer changes shown in the Coverage and policy section of drug and HCPCS code pages (the rest of those pages is public): they render only for a browser holding the `coderx_benchmark` cookie, which `POST /api/benchmark-access` sets (httpOnly, 30 days) after a constant-time password check, rate-limited to 5 attempts per minute per IP. The cookie is an HMAC derived from the password, so changing the variable (and redeploying) signs everyone out. With the variable unset all of them stay locked. The names say "benchmark" because the gate was built for the MultiCare price benchmark (retired below); they were kept so the password and existing sign-ins carry over. The production E2E run reads the password from `.env.production.local`.
 
 ## MultiCare price benchmark (retired 2026-12-13)
 
@@ -160,6 +160,8 @@ Log: `~/Library/Logs/coderx-soc-policies-refresh.log`.
 
 The page is password protected, but anyone who can read the repository can read these two files.
 
+**On drug and code pages.** The Coverage and policy section of `/drugs/[slug]` and of drug codes on `/hcpcs/[code]` shows the rows that name that drug, behind the same password. The alert has no drug identifiers, so `src/lib/payer-changes/match.ts` matches by words: the brand, the ingredient, the HCPCS code, or a drug group (IV iron, G-CSFs, FcRn blockers, ophthalmic VEGF drugs, antibiotics, antifungals). Each row says which words matched, and a row that names only a group asks the reader to check that it covers the drug. Group members come from FDA's drug classes where those fit and are otherwise listed by hand in `GROUPS`: add a new product, or a group a later alert names, there. Rows that name no drug or group (340B rates, payment for all drugs) appear only on `/tools/payer-changes`.
+
 **How it updates.** The alert runs on the 8th and 22nd at 04:17 Pacific and emails its report. At 10:47 Pacific on the same days, a scheduled Claude session finds the newest alert in Gmail, saves the email's plain text, runs the converter and the unit tests, and opens a pull request with the new data file. Nothing reaches the site until someone merges that pull request; Vercel builds a preview of it first. If a refresh is missed, the page shows "This list may be out of date" once the newest alert is more than 18 days old.
 
 **The converter** (`npm run import:payer-changes -- <alert.txt>`) reads the email's plain text, unwraps Gmail's link redirects, reads HCPCS codes out of the row text, and writes `data/payer-changes.json`. It writes nothing and exits 1 when any change line cannot be read, when the alert has no changes, or when the alert is older than the file's current edition (rerun with `--force` to replace it anyway). `--dry-run` prints the summary without writing.
@@ -171,7 +173,7 @@ To update by hand from an alert email:
 ```bash
 npm run import:payer-changes -- alert.txt --dry-run   # check the summary and warnings
 npm run import:payer-changes -- alert.txt
-npx vitest run --project unit tests/unit/payer-changes-parse.test.ts tests/unit/payer-changes-view.test.ts
+npx vitest run --project unit tests/unit/payer-changes-parse.test.ts tests/unit/payer-changes-view.test.ts tests/unit/payer-changes-match.test.ts
 ```
 
 ## Publisher files blocked from cloud egress (Purple Book)

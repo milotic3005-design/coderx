@@ -1,11 +1,11 @@
 /**
- * Password gate for CodeRx's protected tools (the site-of-care check and the payer policy and
- * formulary changes page). The names say "benchmark" because the gate was built for the retired
+ * Password gate for CodeRx's protected tools (the site-of-care check, and the payer policy and
+ * formulary changes, on their own page and on drug and code pages). The names say "benchmark" because the gate was built for the retired
  * MultiCare price benchmark; the environment variable and cookie keep those names so the
  * password and existing sign-ins carry over. The password lives in the CODERX_BENCHMARK_PASSWORD
  * environment variable; a correct entry sets an httpOnly cookie holding an HMAC derived from it,
- * so changing the password signs everyone out. Protected pages render only when the cookie is
- * valid; with no password configured they stay locked.
+ * so changing the password signs everyone out. Protected content renders only when the cookie is
+ * valid; with no password configured it stays locked.
  */
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";

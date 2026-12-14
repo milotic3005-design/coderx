@@ -9,6 +9,7 @@ import { BillingUnitCard, ClinicalReference, CodeHistoryTable, ExternalSourceLin
 import { Breadcrumbs, Callout, Disclaimer, KeyValueGrid, NoData, PageHeader, Section, SectionNav, TableScroll, td, th } from "@/components/layout-bits";
 import { Icd10Groups } from "@/components/icd10-list";
 import { ProvenanceFooter } from "@/components/provenance";
+import { DrugPayerChanges } from "@/components/drug-payer-changes";
 import { GlanceStrip, type GlanceAction, type GlanceItem } from "@/components/glance";
 import { StickyRecordBar } from "@/components/sticky-record-bar";
 import { CoverageLinks } from "@/components/tool-blocks";
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function DrugPage({ params }: { params: Params }) {
+export default async function DrugPage({ params, searchParams }: { params: Params; searchParams: Promise<{ access?: string | string[] }> }) {
   const parsed = slugSchema.safeParse((await params).slug);
   if (!parsed.success) notFound();
   const d = await cachedDrugDetail(parsed.data);
@@ -464,8 +465,13 @@ export default async function DrugPage({ params }: { params: Params }) {
             id="coverage"
             number="08"
             title="Coverage and policy"
-            description="Medicare coverage is set nationally (NCDs) and by each Medicare Administrative Contractor (LCDs and Billing & Coding articles). These links open the official documents."
+            description="What Washington payers are changing for this drug, then the official Medicare coverage documents."
           >
+            <DrugPayerChanges subject={drug.displayName} drugs={[drug]} codes={drug.hcpcsCodes} path={`/drugs/${drug.slug}`} denied={(await searchParams).access === "denied"} />
+            <h3 className="mt-8 text-base font-semibold text-ink">Medicare coverage documents</h3>
+            <p className="mt-1 mb-4 max-w-3xl text-sm text-ink-muted">
+              Medicare coverage is set nationally (NCDs) and by each Medicare Administrative Contractor (LCDs and Billing &amp; Coding articles). These links open the official documents.
+            </p>
             <p className="mb-4 text-sm">
               <Link href={`/tools/part-b-vs-d?drug=${d.drug.slug}`} className="font-semibold text-brand hover:underline">
                 Which Medicare benefit pays for this drug?

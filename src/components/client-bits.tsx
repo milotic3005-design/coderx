@@ -115,3 +115,15 @@ export function RecentlyViewed() {
     </section>
   );
 }
+
+/**
+ * Lands on a section when a page opens at its address ("/drugs/prolia-denosumab#coverage"), as after unlocking it. The
+ * page streams in, so the browser can look for the section before it is there and stay at the top; once scrolled, this
+ * does nothing.
+ */
+export function LandOnSection({ id }: { id: string }) {
+  useEffect(() => {
+    if (window.location.hash === `#${id}` && window.scrollY === 0) document.getElementById(id)?.scrollIntoView();
+  }, [id]);
+  return null;
+}

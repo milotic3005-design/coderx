@@ -7,13 +7,9 @@ import { PreferredBiosimilars } from "@/components/tools/preferred-biosimilars";
 import { benchmarkUnlocked } from "@/lib/benchmark-access";
 import { biosimilarMap, payerChanges } from "@/lib/payer-changes/data";
 import type { SourceStatus } from "@/lib/payer-changes/types";
-import { daysBetween, parseFilters, payerFamily } from "@/lib/payer-changes/view";
+import { STALE_AFTER_DAYS, daysBetween, parseFilters, payerFamily, todayPacific } from "@/lib/payer-changes/view";
 
-/** Today in Washington: days until a change are counted for the Pacific time zone. */
-const todayPacific = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
 const fmt = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-/** The alert runs on the 8th and 22nd; past this many days since the last edition, one was missed. */
-const STALE_AFTER_DAYS = 18;
 
 export const metadata: Metadata = {
   title: "Payer policy & formulary changes",

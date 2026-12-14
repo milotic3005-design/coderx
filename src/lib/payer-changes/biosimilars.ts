@@ -12,6 +12,7 @@ export const BIOSIMILAR_DRUGS = [
   { id: "denosumab60", label: "Denosumab, osteoporosis (60 mg)" },
   { id: "denosumab120", label: "Denosumab, oncology (120 mg)" },
 ] as const;
+export type BiosimilarColumn = (typeof BIOSIMILAR_DRUGS)[number]["id"];
 
 export const CELL_STATUSES = ["confirmed", "partly", "not confirmed", "no source", "no change"] as const;
 export type CellStatus = (typeof CELL_STATUSES)[number];
