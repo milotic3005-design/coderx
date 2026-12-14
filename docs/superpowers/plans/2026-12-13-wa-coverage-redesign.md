@@ -48,7 +48,7 @@
 
 ### Task 3: Find a plan
 
-**Files:** Create `src/components/tools/plan-finder.tsx`, `src/lib/plan-search.ts`, `tests/unit/plan-search.test.ts`.
+**Files:** Create `src/components/tools/plan-finder.tsx`. `searchPlans` lives in `src/lib/coverage-summary.ts`, with its tests.
 
 **Interfaces:** `searchPlans<T extends { plan: string; insurer: string; planId: string }>(rows: T[], query: string): T[]`: every typed word must appear in the name, insurer, or plan ID, ignoring case.
 

@@ -139,6 +139,9 @@ describe("coverage read model", () => {
     expect(group("apple_health").provenance[0]).toMatchObject({ sourceKey: "wa_hca_pdl", period: "2026-11-14", status: "official-state" });
     expect(group("partd")).toMatchObject({ state: "ok" });
     expect(group("partd").rows[0].coveredNote).toMatch(/^\d+ of \d+ plans$/);
+    const counts = group("partd").rows[0].planCounts!;
+    expect(counts.priorAuth.yes + counts.priorAuth.some + counts.priorAuth.no).toBe(counts.listed);
+    expect(d.groups.map((g) => g.name)).toEqual(["Apple Health (Medicaid)", "Medicare Part D", "Ambetter", "Regence/BridgeSpan", "UMP (PEBB/SEBB)"]);
     expect(group("exchange_ambetter").rows).toEqual([expect.objectContaining({ plan: "ambetter Test Silver (61836WA0050007)", covered: "yes", priorAuth: "yes", quantityLimit: "yes", costSharing: "30% coinsurance after deductible" })]);
     expect(group("exchange_ambetter").provenance[0]).toMatchObject({ organization: "Ambetter (Centene)", status: "insurer-published" });
     expect(group("exchange_cambia").rows[0]).toMatchObject({ covered: "no" });
@@ -157,6 +160,8 @@ describe("coverage read model", () => {
     expect(copays.rows[0]).toMatchObject({ plan: "Humana Gold Plus - Diabetes and Heart (HMO C-SNP)", tier: "Tier 4", supply: "30-day, preferred retail", deductibleNote: "Plan deductible $615.00", other: ["Standard retail: $52.00 copay"] });
     expect(copays.rows[1]).toMatchObject({ supply: "30-day, standard retail", restrictions: "quantity limit", deductibleNote: null });
     expect(copays.rows[3]).toMatchObject({ insurer: "Ambetter", supply: "1-month retail", other: ["3-month mail order: 30% coinsurance after deductible"] });
+    // The plan whose file does not list the drug is named, so a search for it is answered.
+    expect(copays.unlisted).toEqual([{ group: "exchange", insurer: "Regence/BridgeSpan", plan: "cambia Test Silver", planId: "71281WA0010001" }]);
     expect(copays.provenance.map((p) => p.sourceKey)).toEqual(["cms_partd_wa", "wa_exchange_formularies", "wa_exchange_formularies"]);
   });
   it("reads nothing when RxNorm has no exact match", async () => {

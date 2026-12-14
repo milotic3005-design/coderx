@@ -81,6 +81,14 @@ export interface CopayRow {
   sort: { rank: 0 | 1 | 2; amount: number };
 }
 
+/** A plan in the files whose formulary does not list the drug, so a search for it can say so. */
+export interface UnlistedPlan {
+  group: CopayGroup;
+  insurer: string;
+  plan: string;
+  planId: string;
+}
+
 const usd = (n: number) => `$${n.toFixed(2)}`;
 const pct = (f: number) => `${Math.round(f * 1000) / 10}%`;
 const retail = (c: RetailCost) => (c.type === "copay" ? `${usd(c.amount)} copay` : `${pct(c.amount)} coinsurance${c.max != null ? `, up to ${usd(c.max)}` : ""}`);
@@ -123,6 +131,21 @@ function insulinCost(a: InsulinAmount | null): { cost: string; sort: CopayRow["s
     : { cost: `At most ${usd(MEDICARE_INSULIN_CAP)} per one-month supply (Medicare cap)`, sort: { rank: 0, amount: MEDICARE_INSULIN_CAP } };
 }
 
+const partdInsurer = (planType: string) => (planType === "PDP" ? "Medicare Part D plan (PDP)" : "Medicare Advantage with drugs (MA-PD)");
+const partdPlanId = (planKey: string) => planKey.replaceAll("|", "-");
+
+/** Part D plans whose formulary has no listing for the drug. */
+export function partdUnlisted(match: DrugMatch, plans: PartdPlanCosts[], listings: PartDListingRow[]): UnlistedPlan[] {
+  const listing = new Set(listings.filter((l) => match.rxcuis.includes(l.rxcui)).map((l) => l.formularyId));
+  return plans.filter((p) => !listing.has(p.formularyId)).map((p) => ({ group: "partd", insurer: partdInsurer(p.planType), plan: p.planName, planId: partdPlanId(p.planKey) }));
+}
+
+/** An exchange insurer's plans with no listing for the drug. */
+export function exchangeUnlisted(insurer: string, plans: { planId: string; name: string }[], listings: { planId: string }[]): UnlistedPlan[] {
+  const listing = new Set(listings.map((l) => l.planId));
+  return plans.filter((p) => !listing.has(p.planId)).map((p) => ({ group: "exchange", insurer, plan: p.name, planId: p.planId }));
+}
+
 export function partdCopayRows(match: DrugMatch, plans: PartdPlanCosts[], listings: PartDListingRow[], insulin: InsulinKind = "none"): CopayRow[] {
   const rxcuis = new Set(match.rxcuis);
   const out: CopayRow[] = [];
@@ -133,9 +156,9 @@ export function partdCopayRows(match: DrugMatch, plans: PartdPlanCosts[], listin
       const tierRows = rows.filter((r) => r.tier === tier).map((r) => ({ pa: r.priorAuth, st: r.stepTherapy, ql: r.quantityLimit }));
       const base = {
         group: "partd" as const,
-        insurer: plan.planType === "PDP" ? "Medicare Part D plan (PDP)" : "Medicare Advantage with drugs (MA-PD)",
+        insurer: partdInsurer(plan.planType),
         plan: plan.planName,
-        planId: plan.planKey.replaceAll("|", "-"),
+        planId: partdPlanId(plan.planKey),
         tier: tier == null ? "Not stated" : `Tier ${tier}`,
         restrictions: restrictionsOf(tierRows),
       };

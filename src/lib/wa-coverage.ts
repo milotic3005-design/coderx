@@ -34,11 +34,29 @@ export function insulinKind(match: DrugMatch): "all" | "some" | "none" {
   return lists.some((l) => l.some(isInsulin)) ? "some" : "none";
 }
 
+/** How many plans have a restriction on every listed form, on some forms only, and on none. */
+export interface Split {
+  yes: number;
+  some: number;
+  no: number;
+}
+
+/** Plans that list the drug, out of all of them, and each restriction counted among those that do. */
+export interface PlanCounts {
+  listed: number;
+  total: number;
+  priorAuth: Split;
+  stepTherapy: Split;
+  quantityLimit: Split;
+}
+
 export interface CoverageRow {
   plan: string;
   covered: YesNoUnknown;
   /** For a row that sums up many plans: how many list the drug ("98 of 125 plans"). */
   coveredNote?: string;
+  /** For a row that sums up many plans: the counts behind its answers. */
+  planCounts?: PlanCounts;
   tier: string | null;
   priorAuth: YesNoUnknown;
   stepTherapy: YesNoUnknown;
@@ -178,18 +196,19 @@ export function partDRow(match: DrugMatch, formularies: PartDFormulary[], listin
   const listingPlans = listing.reduce((n, f) => n + plans(f), 0);
   const base = { plan: PART_D_PLAN, coveredNote: `${listingPlans} of ${total} plans`, costSharing: null };
   if (!listing.length) {
-    return { ...base, covered: "no", tier: null, priorAuth: "unknown", stepTherapy: "unknown", quantityLimit: "unknown", benefitType: "unknown", reason: notListed(match, "It may still be paid by Part B (for example, a drug given in a clinic) or by a formulary exception.") };
+    const none: Split = { yes: 0, some: 0, no: 0 };
+    return { ...base, planCounts: { listed: 0, total, priorAuth: none, stepTherapy: none, quantityLimit: none }, covered: "no", tier: null, priorAuth: "unknown", stepTherapy: "unknown", quantityLimit: "unknown", benefitType: "unknown", reason: notListed(match, "It may still be paid by Part B (for example, a drug given in a clinic) or by a formulary exception.") };
   }
-  const count = (key: "priorAuth" | "stepTherapy" | "quantityLimit") => {
+  const count = (key: "priorAuth" | "stepTherapy" | "quantityLimit"): Split => {
     const per = listing.map((f) => ({ plans: plans(f), value: restriction(byFormulary.get(f.formularyId)!.map((r) => r[key])) }));
     const sum = (v: YesNoUnknown) => per.filter((p) => p.value === v).reduce((n, p) => n + p.plans, 0);
-    return { yes: sum("yes"), mixed: sum("unknown"), no: sum("no") };
+    return { yes: sum("yes"), some: sum("unknown"), no: sum("no") };
   };
   const summary = (key: "priorAuth" | "stepTherapy" | "quantityLimit", label: string) => {
     const c = count(key);
     const value: YesNoUnknown = c.yes === listingPlans ? "yes" : c.no === listingPlans ? "no" : "unknown";
-    const note = value === "unknown" ? `${label}: ${c.yes} of ${listingPlans} listing plans on every form${c.mixed ? `, ${c.mixed} on some forms only` : ""}.` : "";
-    return { value, note };
+    const note = value === "unknown" ? `${label}: ${c.yes} of ${listingPlans} listing plans on every form${c.some ? `, ${c.some} on some forms only` : ""}.` : "";
+    return { value, note, counts: c };
   };
   const pa = summary("priorAuth", "PA");
   const st = summary("stepTherapy", "Step therapy");
@@ -206,6 +225,7 @@ export function partDRow(match: DrugMatch, formularies: PartDFormulary[], listin
   ];
   return {
     ...base,
+    planCounts: { listed: listingPlans, total, priorAuth: pa.counts, stepTherapy: st.counts, quantityLimit: ql.counts },
     covered: listingPlans === total ? "yes" : "unknown",
     tier: tiers.length ? (tiers.length === 1 ? `Tier ${tiers[0]}` : `Tier ${tiers[0]}–${tiers[tiers.length - 1]}`) : null,
     priorAuth: pa.value,

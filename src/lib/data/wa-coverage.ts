@@ -7,7 +7,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { WA_EXCHANGE_INSURERS, WA_INSURER_KEYS } from "@/ingest/wa-formularies";
 import { getDb, type Database } from "@/lib/db/client";
 import * as t from "@/lib/db/schema";
-import { exchangeCopayRows, partdCopayRows, sortCopays, type CopayRow } from "@/lib/copay-compare";
+import { exchangeCopayRows, exchangeUnlisted, partdCopayRows, partdUnlisted, sortCopays, type CopayRow, type UnlistedPlan } from "@/lib/copay-compare";
 import { matchRxNorm, type RxNormResult } from "@/lib/rxnorm";
 import { appleHealthRow, exchangeRows, insulinKind, partDRow, referencePrice, type CoverageRow, type ReferencePrice } from "@/lib/wa-coverage";
 import { toProvenance, type Provenance, type ReleaseRow } from "./provenance";
@@ -16,6 +16,8 @@ export const UMP_PDL_URL = "https://www.hca.wa.gov/assets/pebb/ump-preferred-dru
 
 export interface CoverageGroup {
   key: "apple_health" | "partd" | `exchange_${string}` | "ump";
+  /** Short name for the summary row; for an exchange insurer, the same name as its copay rows' `insurer`. */
+  name: string;
   title: string;
   /** "missing": the source is not loaded yet. "link-only": CodeRx does not read this source (see note). */
   state: "ok" | "missing" | "link-only";
@@ -31,7 +33,7 @@ export interface WaCoverageData {
   /** Null when NADAC is not loaded yet. */
   reference: (ReferencePrice & { provenance: Provenance[] }) | null;
   /** Each listing plan's stated cost sharing for the drug, sorted (flat copays lowest first). */
-  copays: { rows: CopayRow[]; provenance: Provenance[]; partdLoaded: boolean; exchangeMissing: string[]; insulin: "all" | "some" | "none" };
+  copays: { rows: CopayRow[]; /** Plans in the same files that do not list the drug. */ unlisted: UnlistedPlan[]; provenance: Provenance[]; partdLoaded: boolean; exchangeMissing: string[]; insulin: "all" | "some" | "none" };
 }
 
 const WA_SOURCES = ["wa_hca_pdl", "wa_exchange_formularies", "cms_partd_wa", "cms_nadac"] as const;
@@ -39,6 +41,7 @@ const WA_SOURCES = ["wa_hca_pdl", "wa_exchange_formularies", "cms_partd_wa", "cm
 function umpGroup(): CoverageGroup {
   return {
     key: "ump",
+    name: "UMP (PEBB/SEBB)",
     title: "PEBB/SEBB: Uniform Medical Plan (UMP)",
     state: "link-only",
     rows: [],
@@ -50,7 +53,7 @@ function umpGroup(): CoverageGroup {
 /** `db` and `lookup` can be given for tests (a seeded database, a fixed RxNorm answer). */
 export async function waCoverage(query: string, options: { db?: Database; lookup?: (q: string) => Promise<RxNormResult> } = {}): Promise<WaCoverageData> {
   const lookup = await (options.lookup ?? matchRxNorm)(query);
-  if (lookup.kind !== "match") return { query, lookup, groups: [], reference: null, copays: { rows: [], provenance: [], partdLoaded: false, exchangeMissing: [], insulin: "none" } };
+  if (lookup.kind !== "match") return { query, lookup, groups: [], reference: null, copays: { rows: [], unlisted: [], provenance: [], partdLoaded: false, exchangeMissing: [], insulin: "none" } };
   const { match } = lookup;
   const db = options.db ?? (await getDb());
 
@@ -79,45 +82,36 @@ export async function waCoverage(query: string, options: { db?: Database; lookup
     partdRelease ? db.select().from(t.partdWaPlans) : [],
   ]);
 
-  const missing = (key: CoverageGroup["key"], title: string): CoverageGroup => ({ key, title, state: "missing", rows: [], note: "This source is not loaded into CodeRx yet.", provenance: [] });
+  const missing = (key: CoverageGroup["key"], name: string, title: string): CoverageGroup => ({ key, name, title, state: "missing", rows: [], note: "This source is not loaded into CodeRx yet.", provenance: [] });
   const groups: CoverageGroup[] = [
     pdlRelease
-      ? { key: "apple_health", title: "Washington Apple Health (Medicaid)", state: "ok", rows: [appleHealthRow(match, pdl)], note: null, provenance: [toProvenance(pdlRelease)] }
-      : missing("apple_health", "Washington Apple Health (Medicaid)"),
+      ? { key: "apple_health", name: "Apple Health (Medicaid)", title: "Washington Apple Health (Medicaid)", state: "ok", rows: [appleHealthRow(match, pdl)], note: null, provenance: [toProvenance(pdlRelease)] }
+      : missing("apple_health", "Apple Health (Medicaid)", "Washington Apple Health (Medicaid)"),
     partdRelease
-      ? { key: "partd", title: "Medicare Part D (Washington plans)", state: "ok", rows: [partDRow(match, formularies, partdRows)], note: null, provenance: [toProvenance(partdRelease)] }
-      : missing("partd", "Medicare Part D (Washington plans)"),
+      ? { key: "partd", name: "Medicare Part D", title: "Medicare Part D (Washington plans)", state: "ok", rows: [partDRow(match, formularies, partdRows)], note: null, provenance: [toProvenance(partdRelease)] }
+      : missing("partd", "Medicare Part D", "Medicare Part D (Washington plans)"),
     ...WA_INSURER_KEYS.map((key): CoverageGroup => {
       const insurer = WA_EXCHANGE_INSURERS[key];
       const release = current("wa_exchange_formularies", key)[0];
       const title = `Exchange plans: ${insurer.label}`;
-      if (!release) return missing(`exchange_${key}`, title);
+      if (!release) return missing(`exchange_${key}`, insurer.label, title);
       const plans = exchangePlans.filter((p) => p.insurerKey === key).sort((a, b) => a.name.localeCompare(b.name) || a.planId.localeCompare(b.planId));
       const listings = exchangeDrugs.filter((d) => d.insurerKey === key).flatMap((d) => d.listings);
-      return { key: `exchange_${key}`, title, state: "ok", rows: exchangeRows(match, plans, listings), note: null, provenance: [toProvenance(release)] };
+      return { key: `exchange_${key}`, name: insurer.label, title, state: "ok", rows: exchangeRows(match, plans, listings), note: null, provenance: [toProvenance(release)] };
     }),
     umpGroup(),
   ];
 
   const insulin = insulinKind(match);
-  const copayRows = [
-    ...partdCopayRows(
-      match,
-      partdPlans.map((p) => ({ ...p, deductible: p.deductible == null ? null : Number(p.deductible) })),
-      partdRows,
-      insulin,
-    ),
-    ...WA_INSURER_KEYS.flatMap((key) =>
-      exchangeCopayRows(
-        WA_EXCHANGE_INSURERS[key].label,
-        exchangePlans.filter((p) => p.insurerKey === key),
-        exchangeDrugs.filter((d) => d.insurerKey === key).flatMap((d) => d.listings),
-        insulin,
-      ),
-    ),
-  ];
+  const partdCosts = partdPlans.map((p) => ({ ...p, deductible: p.deductible == null ? null : Number(p.deductible) }));
+  const insurers = WA_INSURER_KEYS.map((key) => ({
+    label: WA_EXCHANGE_INSURERS[key].label,
+    plans: exchangePlans.filter((p) => p.insurerKey === key),
+    listings: exchangeDrugs.filter((d) => d.insurerKey === key).flatMap((d) => d.listings),
+  }));
   const copays = {
-    rows: sortCopays(copayRows),
+    rows: sortCopays([...partdCopayRows(match, partdCosts, partdRows, insulin), ...insurers.flatMap((i) => exchangeCopayRows(i.label, i.plans, i.listings, insulin))]),
+    unlisted: [...partdUnlisted(match, partdCosts, partdRows), ...insurers.flatMap((i) => exchangeUnlisted(i.label, i.plans, i.listings))].sort((a, b) => a.plan.localeCompare(b.plan) || a.planId.localeCompare(b.planId)),
     provenance: [...(partdRelease && partdPlans.length ? [toProvenance(partdRelease)] : []), ...exchangeReleases.map((r) => toProvenance(r))],
     // Part D plan costs arrive with the quarterly Part D import; an import made before them leaves the table empty.
     partdLoaded: partdPlans.some((p) => p.tierCosts.length > 0),
