@@ -12,6 +12,7 @@ import { BENCHMARK_COOKIE, benchmarkToken } from "../../src/lib/benchmark-access
 const PASSWORD = process.env.CODERX_BENCHMARK_PASSWORD ?? "local-e2e-benchmark";
 const DRUG = "/drugs/prolia-denosumab";
 const CODE = "/hcpcs/J0897";
+const IRON = "/drugs/monoferric-ferric-derisomaltose";
 const words = (c: (typeof data.changes)[number]) => [c.drug, c.old, c.new, c.currentPatients, c.action].join(" ");
 const named = data.changes.filter((c) => /\b(denosumab|prolia)\b/i.test(words(c)));
 
@@ -92,13 +93,12 @@ test.describe("Payer changes on drug and code pages", () => {
     for (const c of named) expect(texts.some((t) => t.includes(c.payer) && t.includes(c.new))).toBe(true);
   });
 
-  test("an IV iron code lists each payer's current policy once unlocked, and nothing of it before", async ({ page, baseURL }) => {
-    const path = "/hcpcs/J1437";
-    await page.goto(path, { waitUntil: "networkidle" });
-    test.skip(!(await lockForm(page).count()), "This database has no drug for J1437.");
+  test("an IV iron page lists each payer's current policy once unlocked, and nothing of it before", async ({ page, baseURL }) => {
+    await page.goto(IRON, { waitUntil: "networkidle" });
+    await expect(lockForm(page)).toBeVisible();
     const html = await page.content();
     for (const p of ivIron.payers) expect(html).not.toContain(p.rules.monoferric.rule);
-    await unlock(page, baseURL, path);
+    await unlock(page, baseURL, IRON);
     const policies = section(page).getByRole("region", { name: "Current policies for Monoferric (ferric derisomaltose)" });
     await expect(policies.getByRole("listitem")).toHaveCount(ivIron.payers.length);
     await expect(policies.getByRole("listitem").filter({ hasText: "Regence" })).toContainText("No public policy found");
@@ -119,9 +119,9 @@ test.describe("Payer changes on drug and code pages", () => {
   for (const scheme of ["light", "dark"] as const) {
     test(`fits a phone and has no serious accessibility problems (${scheme})`, async ({ page, baseURL }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      for (const width of [1280, 375]) {
+      for (const [path, width] of [DRUG, IRON].flatMap((p) => [1280, 375].map((w) => [p, w] as const))) {
         await page.setViewportSize({ width, height: 900 });
-        await unlock(page, baseURL, DRUG);
+        await unlock(page, baseURL, path);
         for (const s of await section(page).locator("details > summary").all()) await s.click();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
         const results = await new AxeBuilder({ page }).include("#coverage").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();

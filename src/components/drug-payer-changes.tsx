@@ -184,10 +184,6 @@ export async function DrugPayerChanges({
         )}
       </div>
 
-      {currentPolicies(ivIronPolicies, drugs).map((p) => (
-        <CurrentPolicyList key={p.product} product={p.product} rows={p.rows} />
-      ))}
-
       {columns.length ? (
         <details className="group mt-3 rounded-xl border border-rule-strong bg-surface">
           <summary className={`${SUMMARY} rounded-xl pr-12 text-sm font-semibold text-ink`}>
@@ -214,6 +210,10 @@ export async function DrugPayerChanges({
           See all {changes.length} changes and what the alert checked
         </Link>
       </p>
+
+      {currentPolicies(ivIronPolicies, drugs).map((p) => (
+        <CurrentPolicyList key={p.product} product={p.product} rows={p.rows} />
+      ))}
     </div>
   );
 }

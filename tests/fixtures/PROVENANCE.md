@@ -34,3 +34,4 @@ Each fixture keeps the original header/preamble and a subset of unmodified data 
 - Aranesp 55513-002 rows (J0881 and J0882) in the same FDA and CMS fixtures were appended from the real files as a real product with two HCPCS codes in the current crosswalk.
 - Benlysta, Remodulin, and Prolia crosswalk rows in crosswalk-asp-2026q4.csv, with Benlysta and Remodulin rows in fda-product.txt and fda-package.txt, and Rituxan in openfda-ndc-excerpt.json, were appended from the real files so tests see product links shaped like production.
 - Stelara's IV product (57894-054) rows in fda-product.txt and fda-package.txt were appended from the real FDA file, so J3358's crosswalk rows link to an IV product.
+- Monoferric 73594-9310 rows in fda-product.txt and fda-package.txt were appended on 2026-12-14 for the IV iron policy list. They were rebuilt from CodeRx's import of the real FDA file, not copied from it; the same rebuild reproduces this fixture's other product rows exactly.
