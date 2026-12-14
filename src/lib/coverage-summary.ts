@@ -39,7 +39,7 @@ const TIER_NAMES: Record<string, string> = {
   NONPREFERREDBRAND: "Non-preferred brand",
   NONPREFERREDGENERICNONPREFERREDBRAND: "Non-preferred generic or brand",
   SPECIALTY: "Specialty",
-  SPECIALTYDRUGS: "Specialty",
+  SPECIALTYDRUGS: "Specialty drugs",
   PREFERREDSPECIALTY: "Preferred specialty",
   NONPREFERREDSPECIALTY: "Non-preferred specialty",
   ZEROCOSTSHAREPREVENTIVEDRUGS: "Preventive, no cost share",
@@ -83,9 +83,21 @@ export function costRange(rows: CopayRow[], insulin: InsulinKind): string {
     copays.length ? `${range(copays, usd, usd)} copay` : "",
     percents.length ? `${range(percents, String, (n) => `${n}%`)}${rows.some((r) => r.sort.rank === 1 && r.cost.includes(" copay + ")) ? ", plus a copay on some plans" : ""}` : "",
   ].filter(Boolean);
-  if (parts.length) return parts.join(", or ");
+  if (parts.length) return `${parts.join(", or ")}${rows.some((r) => r.sort.rank === 2) ? " (some not stated)" : ""}`;
   if (rows.length && rows.every((r) => r.cost === "Not loaded yet")) return "Not loaded yet";
   return insulin === "some" && rows.length ? "Not shown (insulin combination)" : "Not stated";
+}
+
+const payerCopays = (group: CoverageGroup, rows: CopayRow[]) => rows.filter((r) => (group.key === "partd" ? r.group === "partd" : r.group === "exchange" && r.insurer === group.name));
+
+/** "49 plans state a flat copay, 74 a percent." for one payer; null when its plans state nothing or insulin's cap applies. */
+export function costMix(group: CoverageGroup, copays: WaCoverageData["copays"]): string | null {
+  if (copays.insulin !== "none") return null;
+  const plans = (rank: 0 | 1 | 2) => new Set(payerCopays(group, copays.rows).filter((r) => r.sort.rank === rank).map((r) => r.planId)).size;
+  const [flat, percent, none] = [plans(0), plans(1), plans(2)];
+  if (!flat && !percent) return null;
+  const parts = [flat ? `${flat} with a flat copay` : "", percent ? `${percent} with a percent of the price` : "", none ? `${none} with no amount for at least one of the drug's tiers` : ""].filter(Boolean);
+  return `Stated cost, by plan: ${parts.join(", ")}.`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -111,6 +123,12 @@ function countPlans(rows: CoverageRow[]): PlanCounts {
     return { yes: n("yes"), some: n("unknown"), no: n("no") };
   };
   return { listed: listed.length, total: rows.length, priorAuth: split("priorAuth"), stepTherapy: split("stepTherapy"), quantityLimit: split("quantityLimit") };
+}
+
+/** One exchange plan's restrictions: an "unknown" on a plan that lists the drug means some of its forms only. */
+export function planRestrictions(row: CoverageRow): Record<"priorAuth" | "stepTherapy" | "quantityLimit", Cell> {
+  const c = countPlans([row]);
+  return { priorAuth: restrictionCell(c.priorAuth), stepTherapy: restrictionCell(c.stepTherapy), quantityLimit: restrictionCell(c.quantityLimit) };
 }
 
 /** Apple Health is one list for every plan. It has no step therapy, quantity limits, or cost sharing to read. */
@@ -147,10 +165,7 @@ export function payerSummary(group: CoverageGroup, copays: WaCoverageData["copay
     priorAuth: restrictionCell(counts.priorAuth),
     stepTherapy: restrictionCell(counts.stepTherapy),
     quantityLimit: restrictionCell(counts.quantityLimit),
-    cost: costRange(
-      copays.rows.filter((r) => (group.key === "partd" ? r.group === "partd" : r.group === "exchange" && r.insurer === group.name)),
-      copays.insulin,
-    ),
+    cost: costRange(payerCopays(group, copays.rows), copays.insulin),
   };
 }
 

@@ -1,7 +1,7 @@
 /** One line per payer for the Washington drug coverage page, on small made-up plans that copy the real files' values. */
 import { describe, expect, it } from "vitest";
 import type { CopayRow } from "@/lib/copay-compare";
-import { costRange, payerSummary, searchPlans, tierLabel } from "@/lib/coverage-summary";
+import { costMix, costRange, costRuleLabel, payerSummary, planRestrictions, searchPlans, tierLabel } from "@/lib/coverage-summary";
 import type { CoverageGroup, WaCoverageData } from "@/lib/data/wa-coverage";
 import { appleHealthRow, exchangeRows, partDRow, type CoverageRow, type PdlRow } from "@/lib/wa-coverage";
 
@@ -93,6 +93,9 @@ describe("stated cost range", () => {
   it("gives insulin's cap, never the tier's general copay", () => {
     expect(costRange([cost({ sort: { rank: 0, amount: 10 } }), cost({ cost: "At most $35.00 per one-month supply (Medicare cap)", sort: { rank: 0, amount: 35 } })], "all")).toBe("Up to $35 a month (insulin cap)");
   });
+  it("says when some tiers or plans have no stated amount, so the range is not read as the whole answer", () => {
+    expect(costRange([cost({ sort: { rank: 0, amount: 100 } }), cost({ tier: "PREFERRED-SPECIALTY", cost: "Not stated: the plan's file has no cost rule for this tier", sort: { rank: 2, amount: 0 } })], "none")).toBe("$100 copay (some not stated)");
+  });
   it("says so when no plan states an amount", () => {
     expect(costRange([cost({ cost: "Not stated in CMS's cost file", sort: { rank: 2, amount: 0 } })], "none")).toBe("Not stated");
     expect(costRange([cost({ cost: "Not loaded yet", sort: { rank: 2, amount: 0 } })], "none")).toBe("Not loaded yet");
@@ -100,12 +103,37 @@ describe("stated cost range", () => {
   });
 });
 
+describe("how a payer's plans split between copays and percents", () => {
+  it("counts each plan once per kind, and stays quiet for insulin", () => {
+    const g = group("partd", "Medicare Part D", []);
+    const rows = [cost({ planId: "S1" }), cost({ planId: "S1", tier: "Tier 4" }), cost({ planId: "S2", sort: { rank: 1, amount: 0.25 } }), cost({ planId: "X", group: "exchange", insurer: "Ambetter" })];
+    expect(costMix(g, copays({ rows }))).toBe("Stated cost, by plan: 1 with a flat copay, 1 with a percent of the price.");
+    expect(costMix(g, copays({ rows: [...rows, cost({ planId: "S2", tier: "Tier 5", sort: { rank: 2, amount: 0 } })] }))).toBe("Stated cost, by plan: 1 with a flat copay, 1 with a percent of the price, 1 with no amount for at least one of the drug's tiers.");
+    expect(costMix(g, copays({ rows, insulin: "all" }))).toBeNull();
+    expect(costMix(g, copays())).toBeNull();
+  });
+});
+
+describe("one exchange plan's restrictions", () => {
+  it("reads a mixed restriction as some forms, and shows a dash when the plan does not list the drug", () => {
+    const plans = [{ planId: "P1", name: "P1", costs: {} }, { planId: "P2", name: "P2", costs: {} }];
+    const [listed, unlisted] = exchangeRows(match, plans, [{ planId: "P1", tier: "BRAND", pa: true, st: false, ql: true }, { planId: "P1", tier: "BRAND", pa: false, st: false, ql: true }]);
+    expect(planRestrictions(listed)).toEqual({ priorAuth: { text: "Some forms", tone: "some" }, stepTherapy: { text: "No", tone: "no" }, quantityLimit: { text: "Yes", tone: "yes" } });
+    expect(planRestrictions(unlisted).priorAuth.text).toBe("—");
+  });
+});
+
 describe("tier names", () => {
+  it("spells out the codes inside a cost rule that covers several tiers", () => {
+    expect(costRuleLabel("GENERIC: $10 copay | SPECIALTY: 30% coinsurance")).toBe("Generic: $10 copay; Specialty: 30% coinsurance");
+    expect(costRuleLabel("30% coinsurance after deductible")).toBe("30% coinsurance after deductible");
+  });
   it("spells out the insurers' tier codes and leaves anything else as published", () => {
     expect(tierLabel("PREFERREDBRAND")).toBe("Preferred brand");
     expect(tierLabel("NON-PREFERRED-GENERIC")).toBe("Non-preferred generic");
     expect(tierLabel("NON-PREFERREDGENERIC-NON-PREFERREDBRAND")).toBe("Non-preferred generic or brand");
-    expect(tierLabel("GENERIC / SPECIALTYDRUGS")).toBe("Generic / Specialty");
+    // Ambetter's file has both SPECIALTY and SPECIALTYDRUGS, with a cost rule for only one, so they keep different names.
+    expect(tierLabel("GENERIC / SPECIALTYDRUGS")).toBe("Generic / Specialty drugs");
     expect(tierLabel("Tier 1–6")).toBe("Tier 1–6");
     expect(tierLabel("Preferred / Non-preferred")).toBe("Preferred / Non-preferred");
     expect(tierLabel("SOMETHING-NEW")).toBe("SOMETHING-NEW");

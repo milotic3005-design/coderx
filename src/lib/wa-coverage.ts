@@ -76,7 +76,8 @@ const mixedNote = (rows: { pa: boolean; st: boolean; ql: boolean }[]) => {
 };
 const notListed = (match: DrugMatch, extra: string) =>
   `Not on this plan's formulary: no listing matched ${match.rxcuis.length} current RxNorm product IDs (a listing under a retired ID would not be found). ${extra}`;
-const PUBLISHED = "As published in the plan's file; confirm with the plan before relying on it.";
+/** Ends the reason of every row read from a plan's file. */
+export const PUBLISHED = "As published in the plan's file; confirm with the plan before relying on it.";
 
 /* ------------------------------------------------------------------ */
 /* Apple Health (Medicaid) PDL                                         */
