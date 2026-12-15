@@ -1,10 +1,11 @@
 "use client";
 
-import { Download, Plus, Rss, Star, X } from "lucide-react";
+import { Download, LockKeyhole, Plus, Rss, Star, X } from "lucide-react";
 import Link from "next/link";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import type { LimitChange } from "@/lib/data/tools";
 import { normalizeHcpcs } from "@/lib/hcpcs";
+import { canExportCsv, watchlistLimit, type ProPlan } from "@/lib/pro-plan";
 import { downloadCsv } from "./download";
 
 const KEY = "coderx:watchlist";
@@ -57,11 +58,13 @@ export interface WatchEvent {
  * A personal list of HCPCS codes kept in this browser only. Shows this quarter's
  * changes for those codes; the full lists below stay unfiltered.
  */
-export function Watchlist({ events, limitChanges, period }: { events: WatchEvent[]; limitChanges: LimitChange[]; period: string }) {
+export function Watchlist({ events, limitChanges, period, plan = "pro" }: { events: WatchEvent[]; limitChanges: LimitChange[]; period: string; plan?: ProPlan }) {
+  const limit = watchlistLimit(plan);
   const id = useId();
   // The server snapshot is an empty list, so server and first client render match.
   const raw = useSyncExternalStore(subscribe, snapshot, () => "[]");
-  const codes = useMemo(() => parse(raw), [raw]);
+  // A free user keeps codes saved earlier but only the first `limit` are used.
+  const codes = useMemo(() => parse(raw).slice(0, limit), [raw, limit]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const update = save;
@@ -72,8 +75,17 @@ export function Watchlist({ events, limitChanges, period }: { events: WatchEvent
       setError("Enter HCPCS Level II codes such as J9312.");
       return;
     }
-    setError(parts.length !== valid.length ? "Some entries were not HCPCS Level II codes and were skipped." : null);
-    update([...new Set([...codes, ...valid])].slice(0, 200));
+    const merged = [...new Set([...codes, ...valid])];
+    setError(
+      merged.length > limit
+        ? plan === "free"
+          ? `The free plan follows up to ${limit} codes. Pro follows up to ${watchlistLimit("pro")}.`
+          : `The watchlist holds up to ${limit} codes.`
+        : parts.length !== valid.length
+          ? "Some entries were not HCPCS Level II codes and were skipped."
+          : null,
+    );
+    update(merged.slice(0, limit));
     setDraft("");
   };
   const mine = events.filter((e) => codes.includes(e.code));
@@ -83,7 +95,10 @@ export function Watchlist({ events, limitChanges, period }: { events: WatchEvent
       <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-ink">
         <Star aria-hidden="true" className="h-5 w-5 text-accent" /> Your watchlist
       </h2>
-      <p className="mt-1 text-sm text-ink-muted">Codes you follow, saved in this browser only. Changes for them this quarter appear here.</p>
+      <p className="mt-1 text-sm text-ink-muted">
+        Codes you follow, saved in this browser only. Changes for them this quarter appear here.
+        {plan === "free" ? ` Free plan: up to ${limit} codes.` : ""}
+      </p>
       <div className="mt-3 flex flex-wrap items-end gap-2">
         <div>
           <label htmlFor={`${id}-add`} className="text-sm font-semibold text-ink">
@@ -107,6 +122,7 @@ export function Watchlist({ events, limitChanges, period }: { events: WatchEvent
         <button type="button" onClick={add} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-rule-strong px-3 text-sm font-semibold text-ink hover:border-brand hover:text-brand">
           <Plus aria-hidden="true" className="h-4 w-4" /> Add
         </button>
+        {canExportCsv(plan) ? (
         <button
           type="button"
           onClick={() =>
@@ -119,6 +135,11 @@ export function Watchlist({ events, limitChanges, period }: { events: WatchEvent
         >
           <Download aria-hidden="true" className="h-4 w-4" /> All limit changes (CSV)
         </button>
+        ) : (
+          <Link href="/pro" className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-rule-strong px-3 text-sm font-semibold text-ink-muted hover:border-brand hover:text-brand">
+            <LockKeyhole aria-hidden="true" className="h-4 w-4" /> CSV export with Pro
+          </Link>
+        )}
         <a
           href={`/feeds/changes${codes.length ? `?codes=${codes.join(",")}` : ""}`}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-rule-strong px-3 text-sm font-semibold text-ink hover:border-brand hover:text-brand"

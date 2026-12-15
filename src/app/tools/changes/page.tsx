@@ -7,6 +7,7 @@ import { cachedQuarterlyChanges } from "@/lib/data/cached";
 import type { LimitChange } from "@/lib/data/tools";
 import { todayUs } from "@/lib/dates";
 import { formatDate, formatMoney, formatPeriod } from "@/lib/format";
+import { proPlan } from "@/lib/pro";
 import { statusChangeEffect } from "@/lib/opps";
 import { quarterBounds } from "@/ingest/values";
 
@@ -148,7 +149,7 @@ export default async function ChangesPage({ searchParams }: { searchParams: SP }
       </dl>
 
       <div className="mb-10">
-        <Watchlist events={events} limitChanges={drugChanges} period={d.period} />
+        <Watchlist events={events} limitChanges={drugChanges} period={d.period} plan={await proPlan()} />
       </div>
 
       <Section id="increases" number="01" title="Largest payment-limit increases" description="Drug codes whose Part B payment limit per billing unit rose the most from the previous quarter (top 25 by percent).">

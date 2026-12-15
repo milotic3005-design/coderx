@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, CircleCheck, CircleX, Download, Info, Play, Upload } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleX, Download, Info, LockKeyhole, Play, Upload } from "lucide-react";
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { MAX_AUDIT_ITEMS, parseAuditText } from "@/lib/audit-input";
@@ -8,6 +8,7 @@ import type { Provenance } from "@/lib/data/provenance";
 import type { AuditRow, FindingLevel } from "@/lib/data/tools";
 import { formatPeriod } from "@/lib/format";
 import { MUE_SERVICE_LABELS } from "@/lib/mue";
+import { auditLineLimit, canExportCsv, type ProPlan } from "@/lib/pro-plan";
 import { TableScroll, td, th } from "../layout-bits";
 import { ProvenanceFooter } from "../provenance";
 import { downloadCsv, readTextFile } from "./download";
@@ -33,7 +34,8 @@ interface Response {
   error: { message: string } | null;
 }
 
-export function AuditTool() {
+/** `plan` limits lines per run and CSV export where Pro gating is on; with gating off the server always passes "pro". */
+export function AuditTool({ plan = "pro" }: { plan?: ProPlan }) {
   const id = useId();
   const [text, setText] = useState("");
   const [rows, setRows] = useState<AuditRow[] | null>(null);
@@ -43,7 +45,9 @@ export function AuditTool() {
   const [filter, setFilter] = useState<"all" | "issues" | "errors">("all");
   const parsed = useMemo(() => parseAuditText(text), [text]);
   const runnable = parsed.filter((p) => p.hcpcs || p.ndc11);
-  const sent = runnable.slice(0, MAX_AUDIT_ITEMS);
+  const lineLimit = Math.min(MAX_AUDIT_ITEMS, auditLineLimit(plan));
+  const sent = runnable.slice(0, lineLimit);
+  const exportAllowed = canExportCsv(plan);
 
   async function run() {
     setBusy(true);
@@ -160,8 +164,13 @@ export function AuditTool() {
           </button>
           <p className="text-sm text-ink-muted" aria-live="polite">
             {parsed.length ? `${parsed.length} line${parsed.length === 1 ? "" : "s"} with a code or NDC.` : "No codes or NDCs recognized yet."}
-            {runnable.length > MAX_AUDIT_ITEMS ? ` Only the first ${MAX_AUDIT_ITEMS} are checked per run.` : ""}
+            {runnable.length > lineLimit ? ` Only the first ${lineLimit} are checked per run.` : ""}
           </p>
+          {plan === "free" && runnable.length > lineLimit ? (
+            <Link href="/pro" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+              <LockKeyhole aria-hidden="true" className="h-4 w-4" /> Check up to {auditLineLimit("pro")} lines with Pro
+            </Link>
+          ) : null}
         </div>
         {parsed.some((p) => p.problems.length) ? (
           <ul className="mt-3 space-y-1 text-sm text-danger">
@@ -205,9 +214,15 @@ export function AuditTool() {
                 <option value="issues">Errors and warnings</option>
                 <option value="errors">Errors only</option>
               </select>
-              <button type="button" onClick={exportCsv} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-rule-strong px-4 text-sm font-semibold text-ink hover:border-brand hover:text-brand">
-                <Download aria-hidden="true" className="h-4 w-4" /> Export CSV
-              </button>
+              {exportAllowed ? (
+                <button type="button" onClick={exportCsv} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-rule-strong px-4 text-sm font-semibold text-ink hover:border-brand hover:text-brand">
+                  <Download aria-hidden="true" className="h-4 w-4" /> Export CSV
+                </button>
+              ) : (
+                <Link href="/pro" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-rule-strong px-4 text-sm font-semibold text-ink-muted hover:border-brand hover:text-brand">
+                  <LockKeyhole aria-hidden="true" className="h-4 w-4" /> Export CSV with Pro
+                </Link>
+              )}
             </div>
           </div>
           <TableScroll label="Audit results">

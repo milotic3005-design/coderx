@@ -5,6 +5,8 @@ import { MAX_AUDIT_ITEMS } from "@/lib/audit-input";
 import { auditItems } from "@/lib/data/tools";
 import { normalizeHcpcs } from "@/lib/hcpcs";
 import { parseNdc } from "@/lib/ndc";
+import { proPlanFromRequest } from "@/lib/pro";
+import { auditLineLimit } from "@/lib/pro-plan";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,9 @@ export async function POST(request: Request) {
     }
     const parsed = bodySchema.safeParse(body);
     if (!parsed.success) return fail("INVALID_PARAMETER", "Invalid audit request.", { request, details: issues(parsed.error) });
+    // Pro gating (previews only unless CODERX_PRO_GATING=1): free users get smaller runs.
+    const lineLimit = auditLineLimit(proPlanFromRequest(request));
+    if (parsed.data.items.length > lineLimit) return fail("INVALID_PARAMETER", `The free plan checks up to ${lineLimit} items per run. See /pro.`, { request });
     const invalid: { index: number; field: string; message: string }[] = [];
     const items = parsed.data.items.map((item, index) => {
       const hcpcs = item.hcpcs ? normalizeHcpcs(item.hcpcs) : null;

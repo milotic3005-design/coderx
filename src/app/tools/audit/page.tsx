@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs, Disclaimer, PageHeader } from "@/components/layout-bits";
 import { AuditTool } from "@/components/tools/audit-tool";
+import { proPlan } from "@/lib/pro";
 
 export const metadata: Metadata = {
   title: "Chargemaster & formulary audit",
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tools/audit" },
 };
 
-export default function AuditPage() {
+export default async function AuditPage() {
+  const plan = await proPlan();
   return (
     <>
       <PageHeader
@@ -16,7 +18,7 @@ export default function AuditPage() {
         title="Chargemaster & formulary audit"
         subtitle="Check every code and NDC on your list — and every code–NDC pair — against the current CMS HCPCS file, payment limit file, NDC–HCPCS crosswalk, MUE tables, and the FDA NDC Directory."
       />
-      <AuditTool />
+      <AuditTool plan={plan} />
       <div className="mt-10">
         <Disclaimer />
       </div>
