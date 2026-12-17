@@ -96,12 +96,12 @@ function Field({
 
 // One bordered control: the number takes the free width, a unit picker or a fixed label sits at the edge.
 const frameCls =
-  "flex min-h-12 w-full items-stretch overflow-hidden rounded-lg border border-rule-strong bg-surface-raised focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus)] has-[[aria-invalid=true]]:border-danger";
+  "flex min-h-12 w-full items-stretch overflow-hidden rounded-2xl border border-rule-strong bg-surface-raised shadow-xs transition-colors focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus)] has-[[aria-invalid=true]]:border-danger";
 const amountCls =
   "num min-w-0 flex-1 bg-transparent px-3 text-lg font-medium text-ink placeholder:text-base placeholder:font-normal placeholder:text-ink-faint focus-visible:outline-none";
-const adornCls = "flex shrink-0 items-center bg-paper-sunken px-3 text-sm font-semibold text-ink-muted";
+const adornCls = "flex shrink-0 items-center bg-paper-sunken/75 px-3.5 text-sm font-medium text-ink-muted";
 const selectCls =
-  "min-w-[5.5rem] shrink-0 cursor-pointer border-l border-rule bg-paper-sunken px-3 text-base font-semibold text-ink hover:bg-brand-tint focus-visible:bg-brand-tint focus-visible:outline-none";
+  "min-w-[5.5rem] shrink-0 cursor-pointer border-l border-rule bg-paper-sunken/75 px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-brand-tint focus-visible:bg-brand-tint focus-visible:outline-none";
 
 function AmountInput({
   id,
@@ -271,7 +271,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
     <div className="space-y-8">
       <div className="grid gap-8 print:hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <form
-          className="min-w-0 space-y-7 rounded-xl border hairline bg-surface p-5 sm:p-6"
+          className="min-w-0 space-y-7 rounded-[2rem] border hairline bg-surface p-6 shadow-card sm:p-7"
           onSubmit={(e) => {
             e.preventDefault();
             setTouched(true);
@@ -288,7 +288,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
           <fieldset className="space-y-4">
             <legend className="font-display text-xl font-semibold text-ink">1 · HCPCS billing unit</legend>
             {prefill.code ? (
-              <p className="rounded-lg bg-paper-sunken px-3 py-2 text-sm text-ink-muted">
+              <p className="rounded-2xl border hairline bg-paper-sunken/70 px-4 py-3 text-sm text-ink-muted">
                 <span className="code-chip font-semibold text-ink">{prefill.code}</span> — {prefill.descriptor}
                 {prefill.billingUnitSource ? <span className="mt-1 block text-xs">{prefill.billingUnitSource}</span> : null}
               </p>
@@ -336,7 +336,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
                   value={ndc11}
                   onChange={(e) => choosePackage(e.target.value)}
                   aria-describedby={`${id}-ndc-hint`}
-                  className="mt-1.5 block min-h-12 w-full rounded-lg border border-rule-strong bg-surface-raised px-3 text-sm text-ink"
+                  className="mt-1.5 block min-h-12 w-full rounded-2xl border border-rule-strong bg-surface-raised px-4 text-sm text-ink shadow-xs transition-colors focus:border-brand"
                 >
                   <option value="">Not specified</option>
                   {packages.map((p) => (
@@ -406,7 +406,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
                 ).map(([v, l]) => (
                   <label
                     key={v}
-                    className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium text-ink ${containerType === v ? "border-brand bg-brand-tint" : "border-rule-strong hover:border-brand"}`}
+                    className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium text-ink transition-colors ${containerType === v ? "border-brand/60 bg-brand-tint text-brand" : "border-rule-strong bg-surface hover:border-brand/50"}`}
                   >
                     <input type="radio" name={`${id}-ctype`} value={v} checked={containerType === v} onChange={() => setContainerType(v)} className="h-4 w-4 shrink-0 accent-[var(--brand)]" />
                     {l}
@@ -424,10 +424,13 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
           </fieldset>
 
           <div className="flex flex-wrap items-center gap-3 border-t hairline pt-5">
-            <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-5 font-semibold text-paper hover:bg-brand-strong dark:text-paper-sunken">
-              <Calculator aria-hidden="true" className="h-4 w-4" /> Calculate
+            <button type="submit" className="btn-magnetic min-h-11 bg-brand px-6 text-sm font-semibold text-white dark:text-paper-sunken shadow-xs">
+              <span className="btn-slide bg-brand-strong" aria-hidden="true" />
+              <span className="btn-label">
+                <Calculator aria-hidden="true" className="h-4 w-4" /> Calculate
+              </span>
             </button>
-            <button type="button" onClick={reset} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-rule-strong px-4 font-semibold text-ink hover:border-brand">
+            <button type="button" onClick={reset} className="aero-link inline-flex min-h-11 items-center gap-2 rounded-full border border-rule-strong bg-surface px-5 text-sm font-semibold text-ink hover:border-brand/60 hover:text-brand">
               <RotateCcw aria-hidden="true" className="h-4 w-4" /> Reset
             </button>
             <p className="text-xs text-ink-muted">Results update as you type.</p>
@@ -439,9 +442,9 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
             Result
           </h2>
           {!result ? (
-            <p className="rounded-xl border border-dashed border-rule-strong bg-surface p-6 text-sm text-ink-muted">Enter the billing unit and the dose to see HCPCS units, the formula, and any discarded quantity.</p>
+            <p className="rounded-[2rem] border border-dashed border-rule-strong bg-surface p-7 text-sm text-ink-muted">Enter the billing unit and the dose to see HCPCS units, the formula, and any discarded quantity.</p>
           ) : !result.ok ? (
-            <p className="rounded-xl border border-danger/40 bg-danger-tint/50 p-5 text-sm text-ink" role="alert">
+            <p className="rounded-[1.5rem] border border-danger/35 bg-danger-tint/55 p-5 text-sm text-ink" role="alert">
               {result.errors.map((e) => e.message).join(" ")}
             </p>
           ) : (
@@ -458,7 +461,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
             />
             {prefill.code && prefill.mue ? <MueCheck code={prefill.code} entries={prefill.mue} administeredUnits={result.administeredUnits} discardedUnits={result.discardedUnits} /> : null}
               {result.utilizationPct != null ? (
-                <div className="rounded-xl border hairline bg-surface p-5">
+                <div className="rounded-[1.5rem] border hairline bg-surface p-5 shadow-xs">
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-ink">Full-vial utilization</span>
                     <span className="code-chip text-ink">{result.utilizationPct}%</span>
@@ -473,7 +476,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
                 </div>
               ) : null}
               {result.estimatedAllowedAdministered != null ? (
-                <div className="rounded-xl border border-dashed border-rule-strong bg-surface p-5 text-sm">
+                <div className="rounded-[1.5rem] border border-dashed border-rule-strong bg-surface p-5 text-sm">
                   <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">Derived calculation — not a payment determination</p>
                   <p className="mt-1 text-ink">
                     Administered: <span className="code-chip font-semibold">{usd(result.estimatedAllowedAdministered)}</span>
@@ -505,7 +508,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-rule-strong bg-surface px-4 font-semibold text-ink hover:border-brand hover:text-brand"
+                  className="aero-link inline-flex min-h-11 items-center gap-2 rounded-full border border-rule-strong bg-surface px-5 text-sm font-semibold text-ink hover:border-brand/60 hover:text-brand"
                 >
                   <Printer aria-hidden="true" className="h-4 w-4" /> Print worksheet
                 </button>
@@ -514,7 +517,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
 
               <div>
                 <h3 className="mb-2 text-sm font-semibold text-ink">Formula</h3>
-                <ol className="divide-y divide-rule rounded-xl border hairline bg-surface">
+                <ol className="divide-y divide-rule overflow-hidden rounded-[1.5rem] border hairline bg-surface shadow-xs">
                   {result.steps.map((s, i) => (
                     <li key={`${s.label}-${i}`} className="grid gap-1 px-4 py-2.5 text-sm sm:grid-cols-[1.2fr_1fr_auto] sm:items-center sm:gap-4">
                       <span className="text-ink-muted">{s.label}</span>
@@ -528,7 +531,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
               {result.warnings.length ? (
                 <ul className="space-y-2">
                   {result.warnings.map((w) => (
-                    <li key={w} className="flex gap-2 rounded-lg border border-accent/40 bg-accent-tint/50 px-4 py-3 text-sm text-ink">
+                    <li key={w} className="flex gap-2.5 rounded-2xl border border-accent/35 bg-accent-tint/55 px-4 py-3 text-sm text-ink">
                       <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                       {w}
                     </li>
@@ -538,7 +541,7 @@ export function BillingCalculator({ prefill }: { prefill: CalculatorPrefill }) {
             </>
           )}
 
-          <div className="space-y-3 rounded-xl border hairline bg-surface p-5 text-sm text-ink-muted">
+          <div className="space-y-3 rounded-[1.5rem] border hairline bg-surface p-6 text-sm text-ink-muted shadow-xs">
             <p className="flex gap-2 font-semibold text-ink">
               <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
               Verify before billing

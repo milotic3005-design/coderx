@@ -3,41 +3,51 @@ import Link from "next/link";
 import { NAV, SITE } from "@/lib/site";
 import { ThemeToggle } from "./client-bits";
 import { CommandPalette, CommandPaletteButton } from "./command-palette";
-import { HeaderSearch } from "./header-search";
 import { Wordmark } from "./logo";
 
 export function SiteHeader() {
   return (
-    <header data-site-header className="sticky top-0 z-30 border-b hairline bg-paper/85 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
+    <header
+      data-site-header
+      className="sticky top-0 z-30 border-b hairline bg-paper/75 backdrop-blur-xl supports-[backdrop-filter]:bg-paper/65"
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0 rounded-lg" aria-label={`${SITE.name} home`}>
+        <Link href="/" className="aero-link shrink-0 rounded-xl" aria-label={`${SITE.name} home`}>
           <Wordmark />
         </Link>
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+
+        <nav aria-label="Primary" className="ml-4 hidden lg:block">
+          <ul className="flex items-center gap-1 rounded-full border hairline bg-surface/80 p-1">
             {NAV.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface hover:text-ink">
+                <Link
+                  href={item.href}
+                  className="aero-link inline-flex min-h-8 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted hover:bg-paper-sunken hover:text-ink"
+                >
                   {item.label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
-          <HeaderSearch />
+
+        <div className="ml-auto flex items-center justify-end gap-2">
+          {/* Single consolidated search entry point — reduces duplicate header clutter */}
           <CommandPaletteButton />
           <ThemeToggle />
           <details className="relative lg:hidden">
-            <summary className="inline-flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg text-ink-muted hover:bg-surface hover:text-ink [&::-webkit-details-marker]:hidden">
+            <summary className="inline-flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border hairline bg-surface text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
               <Menu aria-hidden="true" className="h-5 w-5" />
               <span className="sr-only">Open menu</span>
             </summary>
-            <nav aria-label="Mobile" className="absolute right-0 mt-2 w-64 rounded-xl border hairline bg-surface-raised p-2 shadow-card">
+            <nav aria-label="Mobile" className="absolute right-0 mt-2 w-64 rounded-[1.5rem] border hairline bg-surface-raised p-2 shadow-card">
               <ul>
                 {NAV.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper-sunken">
+                    <Link
+                      href={item.href}
+                      className="flex min-h-11 items-center rounded-2xl px-4 text-sm font-medium text-ink hover:bg-paper-sunken"
+                    >
                       {item.label}
                     </Link>
                   </li>
@@ -54,7 +64,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer data-site-footer className="mt-16 border-t hairline bg-paper-sunken/50">
+    <footer data-site-footer className="mt-20 border-t hairline bg-paper-sunken/40">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
         <div className="max-w-md">
           <Wordmark />
@@ -67,20 +77,20 @@ export function SiteFooter() {
         <nav aria-label="Reference">
           <h2 className="text-xs font-semibold tracking-wider text-ink-faint uppercase">Reference</h2>
           <ul className="mt-3 space-y-1 text-sm">
-            <li><Link className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline" href="/methodology">Methodology</Link></li>
-            <li><Link className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline" href="/sources">Data sources &amp; releases</Link></li>
-            <li><Link className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline" href="/codes">Browse code families</Link></li>
-            <li><Link className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline" href="/calculator">Billing-unit calculator</Link></li>
-            <li><Link className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline" href="/tools">All tools</Link></li>
-            <li><a className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline" href="/api/health">API status</a></li>
+            <li><Link className="aero-link inline-flex min-h-9 items-center text-ink-muted hover:text-ink" href="/methodology">Methodology</Link></li>
+            <li><Link className="aero-link inline-flex min-h-9 items-center text-ink-muted hover:text-ink" href="/sources">Data sources &amp; releases</Link></li>
+            <li><Link className="aero-link inline-flex min-h-9 items-center text-ink-muted hover:text-ink" href="/codes">Browse code families</Link></li>
+            <li><Link className="aero-link inline-flex min-h-9 items-center text-ink-muted hover:text-ink" href="/calculator">Billing-unit calculator</Link></li>
+            <li><Link className="aero-link inline-flex min-h-9 items-center text-ink-muted hover:text-ink" href="/tools">All tools</Link></li>
+            <li><a className="aero-link inline-flex min-h-9 items-center text-ink-muted hover:text-ink" href="/api/health">API status</a></li>
           </ul>
         </nav>
         <nav aria-label="Legal">
           <h2 className="text-xs font-semibold tracking-wider text-ink-faint uppercase">Legal</h2>
           <ul className="mt-3 space-y-1 text-sm">
-            <li><Link className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline" href="/privacy">Privacy</Link></li>
-            <li><Link className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline" href="/terms">Terms of use</Link></li>
-            <li><Link className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline" href="/methodology#limitations">Limitations</Link></li>
+            <li><Link className="aero-link inline-flex min-h-9 items-center text-ink-muted hover:text-ink" href="/privacy">Privacy</Link></li>
+            <li><Link className="aero-link inline-flex min-h-9 items-center text-ink-muted hover:text-ink" href="/terms">Terms of use</Link></li>
+            <li><Link className="aero-link inline-flex min-h-9 items-center text-ink-muted hover:text-ink" href="/methodology#limitations">Limitations</Link></li>
           </ul>
         </nav>
       </div>

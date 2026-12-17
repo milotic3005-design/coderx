@@ -4,87 +4,87 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * CodeRx design tokens — "The Formulary Ledger".
- * Warm paper, apothecary-teal ink, hairline rules. Every text/background pair
- * below was checked for WCAG 2.2 AA contrast (≥ 4.5:1 for text, ≥ 3:1 for UI).
+ * CodeRx design tokens — "Soft Clinical Apple" (Aero Redesign).
+ * Porcelain white, frosted surfaces, soothing sage-teal accent, and pastel
+ * code-family pills. All text/background pairs target WCAG 2.2 AA contrast.
  */
 :root {
-  --paper: #f5f2ea;
-  --paper-sunken: #ede8dc;
-  --surface: #fffdf8;
+  --paper: #fbfbfd;
+  --paper-sunken: #f2f4f7;
+  --surface: #ffffff;
   --surface-raised: #ffffff;
-  --ink: #13201e;
-  --ink-muted: #4a5754;
-  --ink-faint: #5a6663;
-  --rule: #d9d3c4;
-  --rule-strong: #b9b1a0;
-  --brand: #0b5550;
-  --brand-strong: #083f3b;
-  --brand-tint: #ddefec;
-  --brand-glow: rgb(11 85 80 / 0.12);
-  --accent: #9a5b00;
-  --accent-tint: #fbebd0;
-  --danger: #a1271b;
-  --danger-tint: #f8e1dd;
-  --ok: #1f6b3a;
-  --ok-tint: #dff0e4;
-  --focus: #0b5550;
-  --shadow: 0 1px 0 rgb(19 32 30 / 0.04), 0 8px 24px -12px rgb(19 32 30 / 0.18);
+  --ink: #11181c;
+  --ink-muted: #4f5b62;
+  --ink-faint: #64727a;
+  --rule: #e6e9ee;
+  --rule-strong: #d0d6de;
+  --brand: #0f6258;
+  --brand-strong: #0a4942;
+  --brand-tint: #dcefe9;
+  --brand-glow: rgb(15 98 88 / 0.1);
+  --accent: #8a5a00;
+  --accent-tint: #fbf0d9;
+  --danger: #b42318;
+  --danger-tint: #fdece9;
+  --ok: #1b6b3a;
+  --ok-tint: #e3f4ea;
+  --focus: #0f6258;
+  --shadow: 0 1px 2px rgb(17 24 28 / 0.03), 0 12px 32px -18px rgb(17 24 28 / 0.14);
 
-  /* code-family badge pairs (text / background) */
-  --fam-j: #0b5550;
-  --fam-j-bg: #ddefec;
-  --fam-q: #4b3a8c;
-  --fam-q-bg: #e9e5f7;
-  --fam-c: #1d4e89;
-  --fam-c-bg: #e1eaf6;
-  --fam-s: #7a4a00;
-  --fam-s-bg: #fbebd0;
-  --fam-a: #3f4b57;
-  --fam-a-bg: #e6e9ec;
-  --fam-p: #8a2a47;
-  --fam-p-bg: #f6e1e7;
-  --fam-x: #5b4f3d;
-  --fam-x-bg: #eee8dd;
+  /* Soft pastel code-family badge pairs (text / background) */
+  --fam-j: #0f6258;
+  --fam-j-bg: #dcefe9;
+  --fam-q: #524098;
+  --fam-q-bg: #ede9fa;
+  --fam-c: #1c508a;
+  --fam-c-bg: #e5effa;
+  --fam-s: #7e4e00;
+  --fam-s-bg: #fbf0d9;
+  --fam-a: #42505d;
+  --fam-a-bg: #ecf0f3;
+  --fam-p: #8c2b4a;
+  --fam-p-bg: #f9e6ec;
+  --fam-x: #5c5345;
+  --fam-x-bg: #f1ede6;
 }
 
 .dark {
-  --paper: #0c1413;
-  --paper-sunken: #09100f;
-  --surface: #121c1a;
-  --surface-raised: #172321;
-  --ink: #e8eeec;
-  --ink-muted: #aab7b3;
-  --ink-faint: #8c9a96;
-  --rule: #26332f;
-  --rule-strong: #3a4945;
-  --brand: #5bc7ba;
-  --brand-strong: #8eddd3;
-  --brand-tint: #12302d;
-  --brand-glow: rgb(91 199 186 / 0.1);
-  --accent: #f0b54a;
-  --accent-tint: #3a2a0e;
-  --danger: #f08a7e;
-  --danger-tint: #3b1714;
-  --ok: #7bd39a;
-  --ok-tint: #12301d;
-  --focus: #8eddd3;
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --paper: #0e1113;
+  --paper-sunken: #090b0d;
+  --surface: #15191d;
+  --surface-raised: #1b2026;
+  --ink: #eef2f4;
+  --ink-muted: #a6b2b8;
+  --ink-faint: #849299;
+  --rule: #252c33;
+  --rule-strong: #37414a;
+  --brand: #63c7b8;
+  --brand-strong: #8fdcd0;
+  --brand-tint: #132d2a;
+  --brand-glow: rgb(99 199 184 / 0.11);
+  --accent: #f0b958;
+  --accent-tint: #352710;
+  --danger: #f28b82;
+  --danger-tint: #381816;
+  --ok: #7bd69c;
+  --ok-tint: #122d1d;
+  --focus: #8fdcd0;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 16px 40px -20px rgb(0 0 0 / 0.7);
 
-  --fam-j: #8eddd3;
-  --fam-j-bg: #12302d;
-  --fam-q: #c9bcf5;
-  --fam-q-bg: #251f3d;
-  --fam-c: #a9c8f2;
-  --fam-c-bg: #16263b;
-  --fam-s: #f5c97a;
-  --fam-s-bg: #3a2a0e;
-  --fam-a: #c3ccd4;
-  --fam-a-bg: #232a31;
-  --fam-p: #f2afc2;
-  --fam-p-bg: #3a1823;
-  --fam-x: #d9cdb8;
-  --fam-x-bg: #2e2a22;
+  --fam-j: #8fdcd0;
+  --fam-j-bg: #132d2a;
+  --fam-q: #ccc0f7;
+  --fam-q-bg: #241e3b;
+  --fam-c: #aecbf2;
+  --fam-c-bg: #152538;
+  --fam-s: #f4cb7f;
+  --fam-s-bg: #352710;
+  --fam-a: #c6d0d8;
+  --fam-a-bg: #21282e;
+  --fam-p: #f2b1c4;
+  --fam-p-bg: #361822;
+  --fam-x: #d9cfc0;
+  --fam-x-bg: #2b261f;
 }
 
 @theme inline {
@@ -107,9 +107,9 @@
   --color-ok: var(--ok);
   --color-ok-tint: var(--ok-tint);
 
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, "SFMono-Regular", monospace;
-  --font-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font-plus-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --shadow-card: var(--shadow);
 }
@@ -127,7 +127,7 @@
     background-color: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: "kern", "liga";
+    font-feature-settings: "kern", "liga", "cv02", "cv03", "cv04";
     text-rendering: optimizeLegibility;
   }
   ::selection {
@@ -137,16 +137,18 @@
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
   a {
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
+    transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), color 0.2s ease;
   }
   h1,
   h2,
   h3 {
     text-wrap: balance;
+    letter-spacing: -0.025em;
   }
   p {
     text-wrap: pretty;
@@ -157,20 +159,75 @@
 }
 
 @layer components {
-  /* Faint ledger rules behind the hero and section headers. */
+  /* Aero global subtle SVG feTurbulence noise overlay (0.05 opacity, non-interactive) */
+  .aero-noise {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0.05;
+  }
+
+  /* Calm Apple-inspired radial wash behind the hero (keeps `.ledger` class name for sub-pages). */
   .ledger {
     background-image:
-      radial-gradient(1200px 420px at 15% -10%, var(--brand-glow), transparent 60%),
-      radial-gradient(900px 380px at 110% 10%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 55%),
-      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, color-mix(in oklab, var(--rule) 55%, transparent) 31px, color-mix(in oklab, var(--rule) 55%, transparent) 32px);
+      radial-gradient(960px 420px at 50% -18%, var(--brand-glow), transparent 65%),
+      radial-gradient(640px 300px at 88% 8%, color-mix(in oklab, var(--fam-q-bg) 55%, transparent), transparent 60%),
+      radial-gradient(560px 280px at 12% 16%, color-mix(in oklab, var(--fam-c-bg) 45%, transparent), transparent 60%);
   }
+
+  /* Reusable rounded Bento surface */
+  .aero-card {
+    border-radius: 2rem;
+    border: 1px solid var(--rule);
+    background-color: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  /* Aero magnetic button with sliding background span */
+  .btn-magnetic {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    overflow: hidden;
+    border-radius: 9999px;
+    transition: transform 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.28s ease;
+  }
+  .btn-magnetic:hover {
+    transform: scale(1.03);
+  }
+  .btn-magnetic > .btn-slide {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transform: translateX(-101%);
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .btn-magnetic:hover > .btn-slide {
+    transform: translateX(0);
+  }
+  .btn-magnetic > .btn-label {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Subtle lift for inline interactive links */
+  .aero-link:hover {
+    transform: translateY(-1px);
+  }
+
   .hairline {
     border-color: var(--rule);
   }
   .code-chip {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums slashed-zero;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.015em;
   }
   .num {
     font-variant-numeric: tabular-nums;
@@ -182,8 +239,8 @@
     background:
       linear-gradient(to right, var(--surface) 30%, transparent) left / 24px 100% no-repeat local,
       linear-gradient(to left, var(--surface) 30%, transparent) right / 24px 100% no-repeat local,
-      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.12), transparent) left / 10px 100% no-repeat scroll,
-      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.12), transparent) right / 10px 100% no-repeat scroll;
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.1), transparent) left / 10px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.1), transparent) right / 10px 100% no-repeat scroll;
   }
   .skeleton {
     background: linear-gradient(90deg, var(--paper-sunken) 25%, var(--surface) 37%, var(--paper-sunken) 63%);
@@ -191,14 +248,14 @@
     animation: skeleton 1.4s ease infinite;
   }
   .rise {
-    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: rise 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -224,12 +281,17 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .btn-magnetic:hover,
+  .aero-link:hover {
+    transform: none;
+  }
 }
 
 @media print {
   header[data-site-header],
   footer[data-site-footer],
-  nav[aria-label="On this page"] {
+  nav[aria-label="On this page"],
+  .aero-noise {
     display: none !important;
   }
   body {
